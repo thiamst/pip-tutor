@@ -223,7 +223,7 @@ story(){const n=pick(['Mia','Leo','Ava','Noah','Zara','Sam']),k=R(7),a=I(3,9),b=
  ()=>{const m=pick([15,20,25,35,40]),r=I(5,15),g=I(1,2);return S(`A film lasts ${g} hour${g>1?'s':''} and ${m+r} minutes. How many minutes is that?`,g*60+m+r,`One hour is 60 minutes.`,`${g*60} minutes and ${m+r} more is ${g*60+m+r}.`)},
  ()=>{const p=I(2,9)*100+I(1,9)*10,s=I(3,18)*10;return S(`${n} has read ${s} pages of a ${p}-page book. How many pages are left?`,p-s,`Take ${s} away from ${p}.`,`${p} take away ${s} is ${p-s}.`)}][k]()},
 spell(){const own=ownWords();let w,s,tip;if(own.length&&R(10)<7)w=pick(own);else[w,s,tip]=pick(SP);return{t:'spell',kind:'spell',w,q:s?s.replace('___','______'):'Listen, then spell the word.',say:`Spell ${w}. `+(s?s.replace('___',w)+` ${w}.`:`${w}.`),a:w,hint:(tip||`It starts with "${w[0]}".`)+` It has ${w.length} letters.`,why:`It's spelt ${[...w].join('-')}.`,key:'s'+w}}};
-for(const t in B)G[t]=()=>{const[q,a,x,y,why]=pick(B[t]);return{t,kind:'pick',q:q.replace('___','______'),say:q.replace('___','blank'),a,ch:shuf([a,x,y]),hint:TH[t],why,key:q}};
+for(const t in B)G[t]=()=>{const[q,a,x,y,why]=pick(B[t]);return{t,kind:'pick',q:q.replace('___','______'),say:q.replace('___','blank'),a,ch:shuf([a,x,y]),hint:TH[t],why,key:q+a}};
 // reasoning puzzles. A figure is a string: shape|fill|turn|count|flip
 const SH={arrow:'M30 8l16 18H37v26H23V26H14z',flag:'M18 54V8h6l24 11-24 11v24z',ell:'M16 8h12v32h22v12H16z',circle:'M30 9a21 21 0 1 1 0 42a21 21 0 1 1 0-42z',square:'M11 11h38v38H11z',triangle:'M30 8l23 42H7z',star:'M30 5l7.300 16.300 17.700 1.900-13.200 11.900 3.700 17.400L30 43.600 14.500 52.500l3.700-17.400L5 23.200l17.700-1.900z',cross:'M22 8h16v14h14v16H38v14H22V38H8V22h14z',diamond:'M30 5l19 25-19 25-19-25z'},SN={ell:'L shape'},FN=['white','pale','dark'];
 const fig=(s,f=2,r=0,n=1,m=0)=>[s,f,((r%360)+360)%360,n,m].join('|');
@@ -316,6 +316,140 @@ const clockT=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
 const latin=()=>{const ss=shuf(STILL).slice(0,3),f=shuf([0,1,2]),n=shuf([1,2,3]),k=pick([1,2]),at=(i,j)=>fig(ss[i],f[j],0,n[(i+j*k)%3]),g=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.push(i==2&&j==2?'?':at(i,j));const N=n[(2+2*k)%3];return shape('Which one fills the gap?',at(2,2),[fig(ss[2],f[2],0,N%3+1),fig(ss[2],f[1],0,N),fig(ss[1],f[2],0,N)],'Three things are changing: the shape, the colour and how many. Check them one at a time.','Each row has one shape, each column has one colour, and every row and column has a 1, a 2 and a 3.',g)};
 const spin3=()=>{const s=pick(SPIN),f=shuf([0,1,2]),st=pick([45,-45,90,-90]),r=90*R(4),g=i=>fig(s,f[i%3],r+st*i),e=5;return shape('What comes next?',g(e),[fig(s,f[e%3],r+st*(e-1)),fig(s,f[(e+1)%3],r+st*e),fig(s,f[e%3],r+st*(e+1))],'Two things are happening at once. Follow the turn first, then the colour.',`It turns ${Math.abs(st)==90?'a quarter turn':'an eighth of a turn'} ${st>0?'to the right':'to the left'} each time, and three colours take turns.`,[0,1,2,3,4].map(g).concat('?'))};
 const seq=(s,hint,why)=>{const i=pick([3,4,5,5]),t=s.slice(0,6),x=t[i];t[i]='?';return pat(t,x,hint,`${why} The missing number is ${x}.`)};
+// more Year 4 English
+B.apos.push(...bank(`
+Which is the short way to write "is not"?|isn't|is'nt|isnt'|The apostrophe goes where the o is missing: isn't.
+Which is the short way to write "did not"?|didn't|did'nt|didnt|The apostrophe goes where the o is missing: didn't.
+Which is the short way to write "I am"?|I'm|Im|Ia'm|The apostrophe stands in for the a: I'm.
+Which is the short way to write "you will"?|you'll|youl'l|yo'ull|The apostrophe stands in for w and i: you'll.
+Which is the short way to write "he is"?|he's|hes|hes'|The apostrophe stands in for the i: he's.
+Which is the short way to write "let us"?|let's|lets|lets'|The apostrophe stands in for the u: let's.
+Which is the short way to write "cannot"?|can't|ca'nt|cant'|The apostrophe stands in for n and o: can't.
+Which is the short way to write "you are"?|you're|your|youre'|The apostrophe stands in for the a: you're.
+Which is the short way to write "that is"?|that's|thats|thats'|The apostrophe stands in for the i: that's.
+Which is the short way to write "we have"?|we've|wev'e|weve|The apostrophe stands in for h and a: we've.
+What is "she'll" short for?|she will|she is|she all|The apostrophe stands in for w and i.
+What is "doesn't" short for?|does not|do not|did not|The apostrophe stands in for the o in not.
+What is "they've" short for?|they have|they are|they will|The apostrophe stands in for h and a.
+The bike belongs to Sam. Which is right?|Sam's bike|Sams bike|Sams' bike|Sam owns it, so add apostrophe s.
+The ears belong to one rabbit. Which is right?|the rabbit's ears|the rabbits ears|the rabbits' ears|There is one rabbit, so add apostrophe s.
+The ears belong to four rabbits. Which is right?|the rabbits' ears|the rabbit's ears|the rabbits ears|Rabbits already ends in s, so the apostrophe goes after it.
+The car belongs to my mum. Which is right?|my mum's car|my mums car|my mums' car|I have one mum, and the car is hers, so add apostrophe s.
+The nest belongs to two birds. Which is right?|the birds' nest|the bird's nest|the birds nest|Birds already ends in s, so the apostrophe goes after it.
+Which sentence is right?|I ate two apples.|I ate two apple's.|I ate two apples'.|It just means more than one apple. Nothing is owned.
+Which sentence is right?|The girl's hat is red.|The girls hat is red.|The girl hat's is red.|The hat belongs to the girl, so girl gets the apostrophe s.
+Which sentence is right?|We saw three dogs at the park.|We saw three dog's at the park.|We saw three dogs' at the park.|It just means more than one dog, so there is no apostrophe.`));
+B.homo.push(...bank(`
+We sailed on the deep blue ___.|sea|see|sey|The sea is water. You see with your eyes.
+Can you ___ the rainbow?|see|sea|sey|You see with your eyes. The sea is water.
+I have ___ pencils, one more than three.|four|for|fore|Four is the number. For is the small word.
+This present is ___ you.|for|four|fore|For tells you who gets it. Four is the number.
+The sky is bright ___.|blue|blew|bloo|Blue is the colour. Blew is from blow.
+We ___ dinner at six o'clock.|ate|eight|aet|Ate is from eat. Eight is the number.
+I know the ___ answer.|right|write|rite|Right means correct. You write with a pencil.
+Please ___ your name here.|write|right|rite|You write with a pencil. Right means correct.
+The rabbit has a fluffy ___.|tail|tale|tayl|A tail is on an animal. A tale is a story.
+Grandpa told us a ___ about a dragon.|tale|tail|tayl|A tale is a story. A tail is on an animal.
+We can ___ our friends at the park.|meet|meat|mete|You meet people. Meat is food.
+Lions eat ___.|meat|meet|mete|Meat is food. You meet people.
+The ___ came up over the hills.|sun|son|sunn|The sun is in the sky. A son is a boy in a family.
+Mr Lee has one ___ and two daughters.|son|sun|sonn|A son is a boy in a family. The sun is in the sky.
+I ___ the answer to that one.|know|no|now|Know starts with a quiet k. No is the opposite of yes.
+There is ___ milk left.|no|know|noe|No means not any. Know is about what is in your head.
+The ___ grew in the garden.|flower|flour|flowar|A flower grows. Flour is for baking.
+We need ___ to bake a cake.|flour|flower|flowr|Flour is for baking. A flower grows.
+Please ___ here until I get back.|wait|weight|wate|To wait is to stay. Weight is how heavy something is.
+She brushed her long ___.|hair|hare|haire|Hair grows on your head. A hare is like a rabbit.
+Sit down ___ the window.|by|buy|bye|By means next to. You buy with money.
+I want to ___ a new book.|buy|by|bye|You buy with money. Bye is short for goodbye.`));
+B.gram.push(...bank(`
+Which word is the noun?\\n"The old boat rocked gently."|boat|old|gently|Boat names a thing, so it is a noun.
+Which word is the verb?\\n"The frog jumped into the pond."|jumped|frog|pond|Jumped is what the frog did, so it is a verb.
+Which word is the adjective?\\n"Leo wore a stripy jumper."|stripy|wore|jumper|Stripy describes the jumper, so it is an adjective.
+Which word is the adverb?\\n"The snail moved slowly."|slowly|snail|moved|Slowly tells us how the snail moved, so it is an adverb.
+Which word is a pronoun?\\n"They built a sandcastle."|They|built|sandcastle|They stands in for the people's names, so it is a pronoun.
+Which word needs a capital letter?\\n"We went to sydney by train."|sydney|train|went|Sydney is the name of a place.
+Which word needs a capital letter?\\n"My cousin is called noah."|noah|cousin|called|Noah is a person's name.
+Which word needs a capital letter?\\n"We have sport on friday."|friday|sport|have|Days of the week need capitals.
+Which word is right?\\n"She ___ a picture yesterday."|drew|drawed|draw|The past of draw is drew.
+Which word is right?\\n"The baby ___ all night."|slept|sleeped|sleep|The past of sleep is slept.
+Which word is right?\\n"I ___ a letter last week."|wrote|writed|write|The past of write is wrote.
+Which word is right?\\n"He ___ the ball yesterday."|caught|catched|catch|The past of catch is caught.
+Which word is right?\\n"They ___ playing in the rain."|are|is|am|They goes with are. He and she go with is.
+Which word is right?\\n"One mouse, two ___."|mice|mouses|mices|Mouse changes completely to mice.
+Which word is right?\\n"One leaf, lots of ___."|leaves|leafs|leafes|The f changes to v, then add es.
+Which word is right?\\n"One baby, two ___."|babies|babys|babyes|The y changes to i, then add es.
+Which word is right?\\n"One box, three ___."|boxes|boxs|boxies|After x, add es.
+Which word fits best?\\n"An elephant is ___ than a dog."|bigger|biggest|big|Use bigger when you compare two things.
+Which word fits best?\\n"That is the ___ tree in the park."|tallest|taller|tall|Use tallest when you compare more than two things.
+Which joining word fits best?\\n"Wash your hands ___ you eat."|before|but|so|Before tells us which happens first.
+Which joining word fits best?\\n"I was tired, ___ I went to bed."|so|but|or|So tells us what happened because of it.
+Which joining word fits best?\\n"Would you like milk ___ juice?"|or|so|because|Or gives you a choice.
+Which sentence has the right speech marks?|"I love maths," said Zara.|I love "maths," said Zara.|"I love maths, said Zara."|Speech marks go around only the words Zara says.
+Which sentence is a question?|Is it your turn?|It is your turn.|Take your turn.|It asks something and ends with a question mark.`));
+B.words.push(...bank(`
+Which word means nearly the same as "begin"?|start|stop|wait|Begin and start both mean get going.
+Which word means nearly the same as "gift"?|present|party|ribbon|A gift is a present.
+Which word means nearly the same as "difficult"?|hard|easy|long|A difficult puzzle is a hard one.
+Which word means nearly the same as "delicious"?|tasty|hot|healthy|Delicious food tastes great.
+Which word means nearly the same as "frightened"?|scared|happy|bored|If you have a fright, you feel scared.
+Which word means the opposite of "noisy"?|quiet|loud|busy|Noisy means making lots of sound.
+Which word means the opposite of "rough"?|smooth|bumpy|hard|Rough things feel bumpy. Smooth things don't.
+Which word means the opposite of "always"?|never|often|sometimes|Always means every time. Never means no times at all.
+Which word means the opposite of "float"?|sink|swim|drift|Things that float stay on top of the water.
+Which word means the opposite of "polite"?|rude|kind|quiet|Polite people have good manners.
+What does "gigantic" mean?|very, very big|very, very old|very, very fast|It looks a bit like the word giant.
+What does "discover" mean?|find out|hide away|cover up|When you discover something, you find it for the first time.
+What does "vanish" mean?|disappear|clean|shine|A magician can make a coin vanish.
+What does "cosy" mean?|warm and comfy|cold and wet|big and empty|A blanket can make you feel cosy.
+What does "gloomy" mean?|dark and sad|bright and happy|soft and warm|A gloomy day has lots of dark clouds.
+What does "sturdy" mean?|strong|thin|dirty|A sturdy table won't wobble.
+What does "nervous" mean?|a bit worried|very sleepy|a bit silly|You might feel nervous before a show.
+What does the "pre" in "preschool" mean?|before|after|again|You go to preschool before school.
+What does the "mis" in "misspell" mean?|wrongly|again|quickly|Misspell means spell it wrongly.
+What does the "sub" in "submarine" mean?|under|over|fast|A submarine goes under the sea.
+Which beginning makes "like" mean the opposite?|dis|un|re|Dislike means not like.
+Which beginning makes "lucky" mean the opposite?|un|dis|im|Unlucky means not lucky.
+Which ending turns "help" into "full of help"?|ful|less|ing|Helpful means full of help.
+Which ending turns "fear" into "without fear"?|less|ful|ly|Fearless means without fear.
+In "The bat flew out of the cave", what is a bat?|a flying animal|something to hit a ball|a small boat|Flew and cave are the clues.
+In "We sat on the bank of the river", what is a bank?|the side of a river|a place for money|a long seat|River is the clue.`));
+SP.push(...bank(`
+actually|I ___ like spinach.|It is actual, then ly.
+answer|Do you know the ___?|There is a quiet w in the middle.
+appear|The stars ___ at night.|It has two p's and an "ear" at the end.
+arrive|We ___ at school at half past eight.|It has two r's.
+bruise|I have a purple ___ on my knee.|It has u-i in the middle, like fruit.
+certain|Are you ___ about that?|It starts with a c that sounds like s.
+climb|Can you ___ that tree?|There is a quiet b at the end.
+complete|Can you ___ the jigsaw?|It ends in e-t-e.
+consider|Please ___ my idea.|There is "side" in the middle.
+continue|Shall we ___ the story?|It ends in u-e.
+cousin|My ___ is staying with us.|It starts c-o-u.
+daughter|They have a son and a ___.|It has a-u-g-h in the middle, like caught.
+experience|Flying was a new ___.|It ends in i-e-n-c-e.
+fruit|An apple is a ___.|It has u-i in the middle.
+grammar|We learn ___ at school.|It ends in "mar", with an a.
+half|I ate ___ of the orange.|There is a quiet l.
+history|We learned about the ___ of our town.|There is a "story" at the end.
+increase|The number will ___ each day.|It ends in e-a-s-e.
+laugh|That joke made me ___.|The f sound is spelt g-h.
+length|Measure the ___ of the rope.|It looks like long, but with an e, then t-h.
+material|My shirt is made of soft ___.|It ends in r-i-a-l.
+medicine|Take your ___ when you are sick.|It is med-i-cine.
+mention|Did I ___ the party?|It ends in t-i-o-n.
+natural|Honey is a ___ food.|It starts n-a-t-u-r, then a-l.
+ordinary|It was just an ___ day.|Say every part: or-din-ar-y.
+position|Move to your starting ___.|It has one s, and ends in t-i-o-n.
+possible|Is it ___ to fly to Mars?|It has two s's.
+potatoes|We had mashed ___ for dinner.|Add e-s at the end, not just s.
+pressure|Check the ___ in the tyres.|It starts with "press".
+promise|I ___ to be careful.|It ends in i-s-e.
+purpose|You did that on ___!|It starts p-u-r.
+quarter|Cut the apple into a ___.|It starts q-u-a-r.
+regular|Brushing is a ___ habit.|It ends in l-a-r.
+sentence|Write a ___ about your day.|It starts "sent" and ends e-n-c-e.
+special|Today is a ___ day.|It has c-i in the middle.`));
 const Q5=bank(`
 Which sentence uses commas correctly?|After lunch, we played chess.|After, lunch we played chess.|After lunch we, played chess.|A comma goes after the opening words that tell you when.
 Which is right for a home owned by two families?|the families' home|the family's home|the familys' home|Families already ends in s, so the apostrophe goes after it.
