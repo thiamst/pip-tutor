@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Pip the quiz parrot</title>
-<meta name="claude:search" content="A talking maths, English and reasoning puzzle quiz for Year 4 children, hosted by Pip, a red parrot. A child picks a topic or a mixed quiz, hears each question, answers by voice, typing or tapping, and gets hints, second tries and stars. Grown-ups choose topics, add spelling words and see progress. Turquoise, scarlet and yellow; also a times tables trainer, spelling practice and tutor chatbot.">
+<meta name="claude:search" content="A talking maths, English and reasoning puzzle quiz for children in Years 4 to 6, hosted by Pip, a red parrot. A child picks a topic or a mixed quiz, hears each question, answers by voice, typing or tapping, and gets hints, second tries and stars. Grown-ups choose year levels and topics, add spelling words and see progress. Turquoise, scarlet and yellow; also a times tables trainer, spelling practice and tutor chatbot.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -73,8 +73,8 @@ small{font-size:15px;line-height:1.45}ul{margin:0;padding-left:22px}
 const $=i=>document.getElementById(i),V=$('view'),R=n=>Math.floor(Math.random()*n),I=(a,b)=>a+R(b-a+1),pick=a=>a[R(a.length)],F=n=>n.toLocaleString('en-GB');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-const T={tables:['Times tables','m'],divide:['Dividing','m'],addsub:['Add and take away','m'],place:['Big numbers','m'],frac:['Fractions','m'],story:['Story problems','m'],spell:['Spelling','e'],apos:['Apostrophes','e'],homo:['Sound-alike words','e'],gram:['Grammar','e'],words:['Word meanings','e'],numpat:['Number patterns','r'],shapes:['Shape puzzles','r'],verbal:['Word puzzles','r'],logic:['Logic puzzles','r']};
-const DEN={2:['half','halves'],3:['third','thirds'],4:['quarter','quarters'],5:['fifth','fifths'],6:['sixth','sixths'],8:['eighth','eighths'],10:['tenth','tenths'],12:['twelfth','twelfths']},NW='zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
+const T={tables:['Times tables','m'],divide:['Dividing','m'],addsub:['Add and take away','m'],place:['Big numbers','m'],frac:['Fractions','m'],story:['Story problems','m'],numb:['Number facts','m',5],dec:['Decimals and percentages','m',5],meas:['Measuring and angles','m',5],spell:['Spelling','e'],apos:['Apostrophes','e'],homo:['Sound-alike words','e'],gram:['Grammar','e'],words:['Word meanings','e'],numpat:['Number patterns','r'],shapes:['Shape puzzles','r'],verbal:['Word puzzles','r'],logic:['Logic puzzles','r']};
+const DEN={2:['half','halves'],3:['third','thirds'],4:['quarter','quarters'],5:['fifth','fifths'],6:['sixth','sixths'],7:['seventh','sevenths'],8:['eighth','eighths'],9:['ninth','ninths'],10:['tenth','tenths'],12:['twelfth','twelfths']},NW='zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
 const fs=(n,d)=>(NW[n]||n)+' '+DEN[d][n==1?0:1];
 // word, sentence, tip
 const SP=`because|I wore a coat ___ it was cold.|Big Elephants Can Always Understand Small Elephants.
@@ -186,7 +186,7 @@ words:[
 ['Which word means the opposite of "expand"?','shrink','grow','explode',"Expand means get bigger. Shrink means get smaller."],
 ['Which word is the strongest way to say "cold"?','freezing','cool','chilly',"Freezing is colder than chilly, and chilly is colder than cool."]]};
 const TH={apos:'Ask yourself: are letters missing, or does something belong to someone?',homo:'Read the sentence with each one. What does each spelling mean?',gram:'A noun names, a verb does, an adjective describes a noun, and an adverb often tells us how. Read it again slowly.',words:'Try putting each one into a sentence of your own.'};
-let P={stars:0,best:0,topics:{},tricky:[],miss:{},days:{},set:{max:12,len:10,off:[],focus:'frac',pace:45,own:'',chat:false,sound:true,rate:.9}};
+let P={stars:0,best:0,topics:{},tricky:[],miss:{},days:{},set:{max:12,len:10,off:[],years:[4],focus:'frac',pace:45,own:'',chat:false,sound:true,rate:.9}};
 const fact=(a,b)=>{const t=[a,b].sort((x,y)=>x-y),[x,y]=t,h=(k,n)=>({2:`Double ${n}.`,3:`Double ${n}, then add one more ${n}.`,4:`Double ${n}, then double it again.`,5:`Find 10 times ${n}, then halve it.`,9:`10 times ${n} is ${10*n}. Now take away one ${n}.`,10:`Each digit of ${n} moves one place left.`,11:`10 times ${n} is ${10*n}. Now add one more ${n}.`,12:`10 times ${n} is ${10*n}, and 2 times ${n} is ${2*n}. Add them.`})[k];
  for(const k of [10,2,5,9,11,12,4,3]){if(x==k)return h(k,y);if(y==k)return h(k,x)}return `5 times ${x} is ${5*x}. Now add ${y-5} more ${x==6&&y==6?'six':x+"s"}.`};
 const near=(a,b,s)=>{const r=Math.round(b/100)*100,d=b-r;return `Try ${F(a)} ${s} ${F(r)} first. That's ${F(s=='+'?a+r:a-r)}. `+(d?`Now ${(d>0)==(s=='+')?'add':'take away'} ${Math.abs(d)}.`:'That might be all you need!')};
@@ -296,19 +296,345 @@ verbal(){const k=R(5),Z=(q,say,a,w,hint,why,key)=>({t:'verbal',kind:'pick',q,say
  const[u,v]=shuf(['CAT','SUN','HAT','BED','PIG','CUP','FOX','DOG','MAP','HEN']),d=I(1,2),sp=s=>[...s].join(', ');return Z(`In a secret code, ${u} is written ${code(u,d)}.\nHow do you write ${v}?`,`In a secret code, ${u} is written ${sp(code(u,d))}. How do you write ${v}?`,code(v,d),[code(v,-d),code(v,3-d),code(v,d).slice(0,2)+v[2]],`Look at the first letters, ${u[0]} and ${code(u,d)[0]}. How far apart are they in the alphabet?`,`Each letter moves ${d} place${d>1?'s':''} along the alphabet, so ${v} becomes ${code(v,d)}.`,'c'+u+v+d)},
 logic(){const k=R(7),N=shuf(['Mia','Leo','Ava','Noah','Zara','Sam']),n=(q,a,h,w)=>num('logic',q,q,a,h,w);
  if(k<2){const[c,lo,hi]=pick([['taller','shortest','tallest'],['older','youngest','oldest'],['faster','slowest','fastest']]),o=N.slice(0,4),w=pick([0,1,3]),cl=shuf([0,1,2].map(i=>`${o[i]} is ${c} than ${o[i+1]}.`));return LOG(`${cl.join(' ')} Who is the ${w==0?hi:w==3?lo:'second '+hi}?`,o[w],o.filter((_,i)=>i!=w),`Write the names in a line, with the ${hi} first.`,`In order from the ${hi}: ${o.join(', ')}.`)}
- if(k==2){const D='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' '),s=R(7),j=I(8,16),e=(s+j)%7;return LOG(`Today is ${D[s]}. What day will it be in ${j} days?`,D[e],[D[(e+1)%7],D[(e+6)%7],D[(e+2)%7]],'After 7 days it is the same day again. How many more days are left?',`${j>=14?'14 days later':'7 days later'} it is ${D[s]} again. Count on ${j%7} more and you get ${D[e]}.`)}
+ if(k==2){const D='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' '),s=R(7),j=I(8,16),e=(s+j)%7;return LOG(`Today is ${D[s]}. What day will it be in ${j} days?`,D[e],[D[(e+1)%7],D[(e+6)%7],D[(e+2)%7]],'After 7 days it is the same day again. How many more days are left?',`${j>=14?'14 days later':'7 days later'} it is ${D[s]} again. ${j%7?`Count on ${j%7} more and you get ${D[e]}.`:''}`)}
  if(k==3){const a=I(3,9),b=I(3,9);return n(`${N[0]} is number ${a} from the front of a line, and number ${b} from the back. How many people are in the line?`,a+b-1,`Try drawing it. Don't count ${N[0]} twice!`,`${a} add ${b} is ${a+b}, but that counts ${N[0]} twice. So there are ${a+b-1}.`)}
  if(k==4){const a=I(2,4),m=I(2,5);let c;do c=I(3,7);while(c==a);return n(`${a} apples weigh the same as ${a*m} plums. How many plums weigh the same as ${c} apples?`,c*m,'First work out how many plums balance just one apple.',`One apple balances ${m} plums, so ${c} apples balance ${c*m}.`)}
  if(k==5){const a=I(2,5),b=I(2,5);return n(`${N[0]} has ${a} hats and ${b} scarves. How many different ways can ${N[0]} wear one hat with one scarf?`,a*b,'Pick one hat. How many scarves could go with it? Now do that for every hat.',`Each of the ${a} hats goes with ${b} scarves. ${a} times ${b} is ${a*b}.`)}
  const[q,a,x,y,z,why]=pick(TT);return LOG(q+' What must be true?',a,[x,y,z],'Choose the one you can be completely sure about.',why)}};
 Object.assign(G,PZ);
+// ---- Years 5 and 6 ----
+const D=x=>String(+x.toFixed(4)),gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a*b/gcd(a,b),NM=['Mia','Leo','Ava','Noah','Zara','Sam'];
+const dec=(t,q,say,a,hint,why,x)=>({...num(t,q,say,+D(a),hint,why,x),kind:'dec'});
+const Pk=(t,q,say,a,w,hint,why,x)=>({t,kind:'pick',q,say,a,ch:shuf([a,...shuf([...new Set(w)].filter(z=>z!==a)).slice(0,2)]),hint,why,key:q,...x});
+const Fr=(q,say,n,d,hint,why,x)=>({t:'frac',kind:'frac',q,say,a:`${n}/${d}`,hint,why,key:q,...x});
+const mix=(n,d)=>n%d?`${Math.floor(n/d)} ${n%d}/${d}`:String(n/d);
+const bank=s=>s.trim().split('\n').map(l=>l.replace(/\\n/g,'\n').split('|'));
+const fromBank=(t,b,hint)=>()=>{const[q,a,x,y,why]=pick(b);return{t,kind:'pick',q:q.replace('___','______'),say:q.replace('___','blank'),a,ch:shuf([a,x,y]),hint,why,key:q+a}};
+const spellFrom=b=>()=>{const own=ownWords();if(own.length&&R(10)<7)return G.spell();const[w,s,tip]=pick(b);return{t:'spell',kind:'spell',w,q:s.replace('___','______'),say:`Spell ${w}. ${s.replace('___',w)} ${w}.`,a:w,hint:`${tip} It has ${w.length} letters.`,why:`It's spelt ${[...w].join('-')}.`,key:'s'+w}};
+const bigger=(t,sets)=>{let c;do c=shuf(pick(sets)).slice(0,3);while(new Set(c.map(([n,d])=>n/d)).size<3);const m=c.map(x=>x[1]).reduce(lcm),s=[...c].sort((a,b)=>b[0]/b[1]-a[0]/a[1])[0],f=([n,d])=>`${n}/${d}`;return Pk('frac','Which fraction is the biggest?','Which fraction is the biggest?',f(s),c.map(f),'Change them so they all have the same bottom number.',`With ${m} on the bottom, they are ${c.map(([n,d])=>`${f([n,d])} = ${n*m/d}/${m}`).join(', ')}.`,{key:'b'+c.map(f).sort()})};
+const clockT=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const latin=()=>{const ss=shuf(STILL).slice(0,3),f=shuf([0,1,2]),n=shuf([1,2,3]),k=pick([1,2]),at=(i,j)=>fig(ss[i],f[j],0,n[(i+j*k)%3]),g=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.push(i==2&&j==2?'?':at(i,j));const N=n[(2+2*k)%3];return shape('Which one fills the gap?',at(2,2),[fig(ss[2],f[2],0,N%3+1),fig(ss[2],f[1],0,N),fig(ss[1],f[2],0,N)],'Three things are changing: the shape, the colour and how many. Check them one at a time.','Each row has one shape, each column has one colour, and every row and column has a 1, a 2 and a 3.',g)};
+const spin3=()=>{const s=pick(SPIN),f=shuf([0,1,2]),st=pick([45,-45,90,-90]),r=90*R(4),g=i=>fig(s,f[i%3],r+st*i),e=5;return shape('What comes next?',g(e),[fig(s,f[e%3],r+st*(e-1)),fig(s,f[(e+1)%3],r+st*e),fig(s,f[e%3],r+st*(e+1))],'Two things are happening at once. Follow the turn first, then the colour.',`It turns ${Math.abs(st)==90?'a quarter turn':'an eighth of a turn'} ${st>0?'to the right':'to the left'} each time, and three colours take turns.`,[0,1,2,3,4].map(g).concat('?'))};
+const seq=(s,hint,why)=>{const i=pick([3,4,5,5]),t=s.slice(0,6),x=t[i];t[i]='?';return pat(t,x,hint,`${why} The missing number is ${x}.`)};
+const Q5=bank(`
+Which sentence uses commas correctly?|After lunch, we played chess.|After, lunch we played chess.|After lunch we, played chess.|A comma goes after the opening words that tell you when.
+Which is right for a home owned by two families?|the families' home|the family's home|the familys' home|Families already ends in s, so the apostrophe goes after it.
+Which sentence has the right speech marks?|"Are you ready?" asked Mum.|"Are you ready"? asked Mum.|Are you "ready?" asked Mum.|The question mark goes inside the speech marks.
+Which sentence has the right speech marks?|Dad said, "It's time to go."|Dad said "it's time to go".|"Dad said, It's time to go."|Put a comma before the speech, a capital to start it and the full stop inside.
+Which is right for the team of several women?|the women's team|the womens' team|the womens team|Women doesn't end in s, so add apostrophe s.
+Which sentence uses brackets correctly?|My cousin (the tall one) plays netball.|My (cousin the tall one) plays netball.|My cousin the (tall one plays) netball.|The brackets go around the extra information. The sentence still works without it.
+The cat licked ___ paws.|its|it's|its'|Its means belonging to it, with no apostrophe.
+Which is the short way to write "should have"?|should've|should of|shouldv'e|The apostrophe stands in for h and a. "Should of" is a common mistake.
+Which sentence needs an exclamation mark most?|What a huge wave|Where is the beach|The beach is sandy|It shows strong feeling.
+Which sentence uses commas correctly?|We packed towels, hats, water and sunscreen.|We packed, towels hats water and sunscreen.|We packed towels hats, water, and, sunscreen.|Commas go between the things in a list.`);
+const Q6=bank(`
+Which sentence uses a colon correctly?|Bring three things: a hat, a towel and water.|Bring: three things a hat, a towel and water.|Bring three: things a hat, a towel and water.|The words before the colon make a full sentence, then the list follows.
+Which sentence uses a semicolon correctly?|The sun set; the stars came out.|The sun; set the stars came out.|The sun set the; stars came out.|A semicolon joins two full sentences that belong together.
+Which sentence uses commas correctly?|My brother, who is ten, loves maths.|My brother who, is ten loves, maths.|My, brother who is ten, loves maths.|Commas go around the extra information about the brother.
+Which sentence is right?|James's bike is new.|Jame's bike is new.|James bike's is new.|The bike belongs to James, so the apostrophe comes after his whole name.
+Which sentence is clearest?|Let's eat, Grandma!|Lets eat Grandma!|Let's eat Grandma!|The comma shows you are talking to Grandma, not eating her!
+Which sentence has the right speech marks?|"If you hurry," said Mia, "we can catch the bus."|"If you hurry, said Mia, we can catch the bus."|"If you hurry" said Mia "we can catch the bus."|Only the spoken words go inside, with commas around "said Mia".
+Which sentence uses a dash correctly?|There was only one thing left to do – run!|There was – only one thing left to do run!|There was only one – thing left to do run!|The dash makes you pause before the surprise.
+Which is right?|The dogs wagged their tails.|The dog's wagged their tails.|The dogs' wagged their tails.|It just means more than one dog, so there is no apostrophe.
+Which needs a hyphen?|a man-eating shark|a very-hungry shark|a swimming-shark|Without the hyphen, it sounds like a man who is eating a shark!
+Which is right for the lockers of all the students?|the students' lockers|the student's lockers|the students lockers|There are many students, so the apostrophe goes after the s.`);
+const H5=bank(`
+The ___ of the school gave a speech.|principal|principle|princaple|The principal is a person. A principle is a rule you believe in.
+We had chocolate mousse for ___.|dessert|desert|dissert|Dessert has two s's because you want seconds!
+Please ___ me some paper.|lend|loaned|borrow|You lend to someone. You borrow from someone.
+She ___ the answer straight away.|knew|new|gnu|Knew is from know.
+The ___ of the cake was all chocolate.|whole|hole|hoal|Whole means all of it.
+I don't know ___ shoes these are.|whose|who's|whos|Who's is short for who is. Whose asks who owns it.
+He ran ___ the finish line.|past|passed|parsed|Past tells you where. Passed is something you did.
+She ___ the ball to me.|passed|past|parst|Passed is the action, from pass.
+Hold the ___ to slow the bike.|brake|break|braik|A brake stops you. Break means smash or rest.
+The king sat on his ___.|throne|thrown|throan|A throne is a royal chair. Thrown is from throw.
+We ate ___ and milk for breakfast.|cereal|serial|sereal|Cereal is food. A serial is a story told in parts.
+The soldier wore a ___ on his chest.|medal|meddle|metal|A medal is a prize. To meddle is to interfere.`);
+const H6=bank(`
+Loud music can ___ your sleep.|affect|effect|afect|Affect is usually the action. Effect is usually the result.
+The medicine had a good ___.|effect|affect|efect|Effect is usually the result.
+Please ___ my apology.|accept|except|acept|Accept means take. Except means leaving something out.
+Everyone came ___ Noah.|except|accept|exsept|Except means not including.
+She gave me some good ___.|advice|advise|advize|Advice is the thing you give. Advise is what you do.
+I have football ___ after school.|practice|practise|practiss|Practice is the noun. Practise is the verb: you practise at a practice.
+He was ___ to hear the bad news.|too upset|to upset|two upset|Too means more than enough.
+The car was ___ at the lights.|stationary|stationery|stationry|Stationary means not moving. Stationery is paper and envelopes: e for envelope.
+The red scarf will ___ your coat.|complement|compliment|complament|Complement means go well with. A compliment is a kind comment.
+My shoelaces are ___.|loose|lose|looze|Loose means not tight. Lose means you can't find it.
+Be careful or you will ___ your hat.|lose|loose|looze|Lose has lost an o.
+The judge gave a ___ decision.|wise|wize|whys|Wise means having good sense.`);
+const R5=bank(`
+Which word is the modal verb?\\n"You should wear a hat."|should|wear|hat|Should tells us how important it is.
+Which word is a preposition?\\n"The keys are under the couch."|under|keys|are|Under tells us where the keys are.
+Which words are the adverbial phrase?\\n"We left before sunrise."|before sunrise|we left|left before|It tells us when.
+Which words are the noun group?\\n"The old wooden bridge creaked."|The old wooden bridge|creaked|bridge creaked|It's the noun with all the words that describe it.
+Which sentence is in the future?|She will visit Perth.|She visited Perth.|She visits Perth.|Will shows that it hasn't happened yet.
+Which is a complex sentence?|We stayed inside because it was hot.|It was hot.|It was hot and we stayed inside.|The part starting with "because" can't stand alone.
+Which word is right?\\n"Neither of the boys ___ ready."|is|are|were being|Neither means not one and not the other, so it takes is.
+Which word is right?\\n"She has ___ her lunch."|eaten|ate|eated|After has, we use eaten.
+Which word is right?\\n"They have ___ home."|gone|went|goed|After have, we use gone.
+Which sentence is a command?|Close the gate.|The gate is closed.|Is the gate closed?|A command tells someone to do something.
+Which word is an abstract noun?|courage|table|river|You can't see or touch courage.
+Which word is the best comparison?\\n"This puzzle is ___ than that one."|harder|more harder|hardest|Use "er" or "more", but never both.`);
+const R6=bank(`
+Which sentence is in the passive voice?|The cake was eaten by Leo.|Leo ate the cake.|Leo is eating the cake.|In the passive, the cake comes first and something is done to it.
+Which sentence is in the active voice?|The dog chased the ball.|The ball was chased by the dog.|The ball was being chased.|The dog is doing the action and comes first.
+Which word is right?\\n"Mum took Ava and ___ to the zoo."|me|I|myself|Take Ava out: "Mum took me to the zoo."
+Which word is right?\\n"Ava and ___ went to the zoo."|I|me|myself|Take Ava out: "I went to the zoo."
+Which words are the relative clause?\\n"The boy who lives next door plays drums."|who lives next door|The boy|plays drums|It tells us which boy, and starts with who.
+Which sentence is most formal?|We regret that the event is cancelled.|Sorry guys, it's off!|The thing's not happening.|It has no slang and no short forms.
+Which joining word shows a contrast?|however|therefore|also|However shows that the next idea goes a different way.
+Which joining word shows a result?|therefore|although|meanwhile|Therefore means for that reason.
+Which word is right?\\n"If I ___ you, I would say sorry."|were|am|be|When we imagine something that isn't true, we use were.
+Which sentence has a subordinate clause?|Although it rained, we swam.|We swam and we ate.|We swam in the rain.|"Although it rained" can't stand alone.
+Which word is right?\\n"There were ___ people than last year."|fewer|less|lesser|Use fewer for things you can count.
+What kind of language is this?\\n"The wind whispered through the trees."|personification|simile|rhyme|Wind can't really whisper. It's given something a person does.`);
+const M5=bank(`
+What does "reliable" mean?|can be trusted|easily broken|very quick|A reliable friend does what they say.
+Which word means the opposite of "increase"?|decrease|improve|expand|Increase means get bigger. Decrease means get smaller.
+What does "fragile" mean?|easily broken|very heavy|brightly coloured|We wrap fragile things carefully.
+What does the "trans" in "transport" mean?|across|under|again|Transport carries things across from place to place.
+Which word means nearly the same as "difficult"?|challenging|simple|boring|Challenging means hard to do.
+What does "it's raining cats and dogs" mean?|It's raining heavily|Pets are outside|It might rain soon|It's an idiom. The words don't mean exactly what they say.
+What does "persuade" mean?|talk someone into it|make someone sad|hide the truth|You give good reasons so they agree.
+Which beginning makes "legal" mean the opposite?|il|un|dis|Illegal means against the law.
+What does "ancient" mean?|very old|very large|very wise|Ancient Egypt was thousands of years ago.
+What does "predict" mean?|say what will happen|look back|write a letter|"Pre" means before and "dict" means say.
+Which word means nearly the same as "abandon"?|leave behind|look after|build up|An abandoned house has nobody in it.
+What is a word family for "sign"?|signal and signature|sing and song|sigh and sight|They all come from the idea of making a mark.`);
+const M6=bank(`
+What does "inevitable" mean?|certain to happen|impossible|not very likely|If it is inevitable, you can't avoid it.
+What does "benevolent" mean?|kind|cruel|lazy|"Bene" means good.
+What does the "bio" in "biology" mean?|life|book|earth|Biology is the study of living things.
+What does the "sub" in "submarine" mean?|under|over|water|A submarine goes under the sea.
+Which word means the opposite of "scarce"?|plentiful|rare|frightened|Scarce means there isn't much of it.
+What does "break the ice" mean?|help people feel relaxed|make a loud noise|cause an accident|It's an idiom about getting people talking.
+What does "contradict" mean?|say the opposite|agree politely|write down|"Contra" means against and "dict" means say.
+What does "ambiguous" mean?|having more than one meaning|very large|easy to understand|An ambiguous clue can be read two ways.
+Which word is the most positive?|slender|skinny|scrawny|They all mean thin, but slender sounds kind.
+What does "meticulous" mean?|very careful|very messy|very quick|A meticulous person checks every little detail.
+What does the "tele" in "telescope" mean?|far|look|star|A telescope lets you see far away.
+Which word means nearly the same as "reluctant"?|unwilling|eager|careless|If you're reluctant, you don't want to do it.`);
+const S5=bank(`
+accident|It was an ___, not on purpose.|It has two c's.
+address|Write your ___ on the envelope.|It has two d's and two s's.
+although|We went out, ___ it was raining.|It ends in o-u-g-h.
+ancient|The ___ temple is very old.|It ends c-i-e-n-t.
+appreciate|I really ___ your help.|It has two p's near the start.
+average|He is of ___ height.|It ends in "age".
+beautiful|What a ___ sunset.|Big Elephants Are Under Trees: b-e-a-u-t.
+beginning|Start at the ___.|It has two n's in the middle.
+business|She runs her own ___.|There is "sin" in the middle: bu-sin-ess.
+castle|The king lived in a ___.|It has a quiet t.
+ceiling|The light hangs from the ___.|After c, it's e before i.
+committee|The ___ met on Monday.|It has two m's, two t's and two e's.
+competition|She won the ___.|It is com-pet-it-ion.
+courage|It takes ___ to speak up.|It ends in "rage".
+curious|The ___ cat looked in the box.|It ends in i-o-u-s.
+delicious|That soup is ___.|It ends c-i-o-u-s.
+dictionary|Look it up in the ___.|It ends in "ary".
+environment|We must care for the ___.|There is "iron" hiding in the middle.
+especially|I love fruit, ___ mangoes.|It is special with an e in front and "ly" at the end.
+excellent|You did an ___ job.|There is a c after the x, and two l's.
+explanation|He gave a clear ___.|There is "plan" in the middle.
+foreign|She speaks a ___ language.|It has a quiet g.
+government|The ___ makes the laws.|It is govern, then ment. Don't miss the n.
+immediately|Come here ___.|It has two m's, and "ate" near the end.
+knife|Cut it with a ___.|It starts with a quiet k.
+language|Which ___ do you speak?|It ends in "age".
+lightning|We saw ___ before the thunder.|There is no e in it.
+necessary|It is ___ to wear a helmet.|One collar, two sleeves: one c, two s's.
+neighbour|Our ___ has a friendly dog.|It starts n-e-i-g-h and ends o-u-r.
+opposite|Up is the ___ of down.|It has two p's and one s.
+particular|Is there a ___ one you like?|It ends in "lar".
+scissors|Cut the paper with ___.|It starts s-c.
+sincerely|I ___ hope you get well.|It is sincere, then ly.
+soldier|The ___ marched past.|There is "die" in the middle.
+temperature|The ___ is thirty degrees.|There is "temper" at the start.
+vegetable|Carrot is a ___.|There is "get" in the middle: ve-get-able.
+Wednesday|Swimming is on ___.|Say Wed-nes-day to yourself.
+yesterday|We went there ___.|It ends with "day".`);
+const S6=bank(`
+accommodate|The hotel can ___ fifty guests.|It has room for two c's and two m's.
+achieve|You can ___ your goal.|It's i before e.
+aggressive|The ___ dog growled.|It has two g's and two s's.
+apparent|The mistake was ___ to everyone.|There is a "parent" in it.
+argument|They had an ___.|The e from argue is dropped.
+atmosphere|Earth's ___ is made of gases.|It ends in "sphere".
+category|Which ___ does it belong to?|It starts with a cat.
+cemetery|The old ___ is on the hill.|All three vowels before the y are e.
+conscience|My ___ told me to be honest.|There is "science" in it.
+conscious|He was ___ after the fall.|It has s-c-i, then o-u-s.
+curiosity|Her ___ led her to the cave.|The u from curious is dropped.
+definitely|I will ___ be there.|There is "finite" in the middle.
+desperate|They were ___ for water.|It is des-per-ate.
+disastrous|The storm was ___.|The e from disaster is dropped.
+embarrass|Please don't ___ me.|It has two r's and two s's.
+equipment|Put the sports ___ away.|It is equip, then ment.
+exaggerate|Don't ___ the story.|It has two g's.
+existence|Scientists proved the ___ of water there.|It ends in e-n-c-e.
+familiar|That song sounds ___.|It ends in l-i-a-r.
+guarantee|The toy has a one year ___.|It starts g-u-a-r, like guard.
+harass|It is wrong to ___ people.|It has one r and two s's.
+hindrance|The heavy bag was a ___.|The e from hinder is dropped.
+independent|She is very ___.|It ends in "dent".
+interrupt|Please don't ___ me.|It has two r's.
+leisure|I read in my ___ time.|It starts l-e-i.
+mischievous|The ___ monkey stole my hat.|It ends in v-o-u-s, with no i after the v.
+occasion|A wedding is a special ___.|It has two c's and one s.
+occurred|The accident ___ at noon.|It has two c's and two r's.
+parliament|The laws are made in ___.|There is "liam" in the middle.
+persuade|I will ___ Mum to say yes.|It starts with "per".
+privilege|It is a ___ to meet you.|There is "vile" in the middle, and no d.
+pronunciation|Check the ___ of that word.|There is a "nun" in it, not "noun".
+recommend|I ___ this book.|It has one c and two m's.
+rhythm|Clap to the ___.|Rhythm Helps Your Two Hips Move.
+sacrifice|She made a big ___ for her team.|It ends in "ice".
+secretary|The ___ answered the phone.|There is a "secret" at the start.
+sufficient|We have ___ food for everyone.|It has two f's.
+temporary|This is only a ___ bridge.|It is tem-por-ary.
+thorough|Give the room a ___ clean.|It ends in o-u-g-h.
+twelfth|She came ___ in the race.|There is a quiet f before the t-h.`);
+const V5=bank(`
+Chapter is to book as scene is to ___.|play|actor|stage|curtain|It's a part of the whole thing.
+Drought is to rain as darkness is to ___.|light|night|shadow|fear|It's what is missing.
+Conductor is to orchestra as captain is to ___.|team|ball|sea|flag|It's the group they lead.
+Metre is to length as litre is to ___.|volume|milk|weight|bottle|It's what the unit measures.
+Cub is to bear as tadpole is to ___.|frog|pond|fish|tail|It's what it grows into.
+Seldom is to rarely as often is to ___.|frequently|never|once|later|The two words mean the same.
+Brush is to painter as scalpel is to ___.|surgeon|hospital|knife|patient|It's the person who uses the tool.
+Canberra is to Australia as Paris is to ___.|France|Europe|London|tower|It's the country it is the capital of.
+Six is to hexagon as eight is to ___.|octagon|pentagon|cube|sixteen|It's the number of sides.
+Generous is to selfish as brave is to ___.|cowardly|strong|bold|hero|They are opposites.
+Cactus is to desert as coral is to ___.|ocean|pink|rock|fish|It's where it lives.
+Whisper is to shout as stroll is to ___.|sprint|walk|talk|path|The second is a much stronger version.`);
+const V6=bank(`
+Cautious is to reckless as humble is to ___.|boastful|modest|quiet|careful|They are opposites.
+Archipelago is to island as constellation is to ___.|star|sky|telescope|night|It's a group of them.
+Evaporate is to gas as freeze is to ___.|solid|cold|water|ice cream|It's what the liquid turns into.
+Prologue is to beginning as epilogue is to ___.|end|chapter|author|middle|It's where you find it in a book.
+Carnivore is to meat as herbivore is to ___.|plants|animals|teeth|zoo|It's what it eats.
+Famine is to food as drought is to ___.|water|heat|desert|farm|It's what there isn't enough of.
+Dozen is to twelve as century is to ___.|hundred|years|ten|cricket|It's how many it means.
+Optimist is to hopeful as pessimist is to ___.|gloomy|cheerful|doctor|honest|It's how that person feels about the future.
+Sculptor is to statue as composer is to ___.|music|piano|singer|concert|It's what the person creates.
+Microscope is to tiny as telescope is to ___.|distant|huge|glass|starry|It's the kind of thing it helps you see.
+Trickle is to gush as breeze is to ___.|gale|air|cool|kite|The second is a much stronger version.
+Diameter is to circle as diagonal is to ___.|square|line|round|ruler|It's a line that goes across it from side to side.`);
+const O5=bank(`
+Mars|Moon|Io|Europa|The others are moons. Mars is a planet.
+bat|crow|owl|hawk|The others are birds. A bat is a mammal.
+twenty-one|sixteen|twenty-five|thirty-six|The others are square numbers.
+iron|wood|paper|cotton|The others come from plants. Iron is a metal.
+quickly|quick|slow|sudden|The others are adjectives. Quickly is an adverb.
+cube|circle|pentagon|triangle|The others are flat. A cube is solid.
+lizard|frog|toad|salamander|The others are amphibians. A lizard is a reptile.`);
+const O6=bank(`
+fifteen|eleven|thirteen|seventeen|The others are prime numbers.
+mercury|gold|iron|silver|At room temperature the others are solid. Mercury is a liquid metal.
+Africa|Brazil|Kenya|Spain|The others are countries. Africa is a continent.
+kilogram|metre|centimetre|kilometre|The others measure length.
+honest|deceitful|dishonest|untruthful|The others mean not telling the truth.
+rectangle|cube|sphere|cone|The others are solid shapes.
+heart|femur|skull|rib|The others are bones.`);
+const TT5=bank(`
+All squares are rectangles. Shape P is not a rectangle.|Shape P is not a square.|Shape P is a circle.|Shape P is a square.|Shape P has no corners.|If P were a square, it would have to be a rectangle.
+Everyone in the choir can read music. Leo can't read music.|Leo is not in the choir.|Leo can't sing.|Leo is in the choir.|Leo plays drums.|If Leo were in the choir, he could read music.
+Every Tuesday Ava has swimming. Ava has swimming today.|Today might be Tuesday.|Today is Tuesday.|Today is not Tuesday.|Ava swims every day.|She swims every Tuesday, but she might swim on other days too.
+Some apples are green. All green things in the bowl are limes.|No apple in the bowl is green.|There are no limes.|All apples are red.|The bowl is empty.|If it's green and in the bowl, it's a lime, so it can't be an apple.`);
+const verb=(V,O,ks)=>()=>{const k=R(5),Z=(q,say,a,w,hint,why,key)=>({t:'verbal',kind:'pick',q,say,a,ch:four(a,w),hint,why,key});if(k<3){const[q,a,x,y,z,why]=pick(V);return Z(q.replace('___','______'),q.replace('___','what?'),a,[x,y,z],'How do the first two words go together? Make the next pair match.',why,q)}if(k<4){const[a,x,y,z,why]=pick(O);return Z('Which word is the odd one out?','Which word is the odd one out?',a,[x,y,z],'Three of them belong together. What is the same about them?',why,'o'+a)}
+ const[u,v]=shuf(['LAMP','FROG','MILK','GOLD','KING','HOME','PLUM','NEST','MOON','FISH']),d=pick(ks),sp=s=>[...s].join(', '),c=code(v,d),n=Math.abs(d);return Z(`In a secret code, ${u} is written ${code(u,d)}.\nHow do you write ${v}?`,`In a secret code, ${u} is written ${sp(code(u,d))}. How do you write ${v}?`,c,[code(v,-d),code(v,d+1),c.slice(0,3)+code(v[3],-d)],`Look at the first letters, ${u[0]} and ${code(u,d)[0]}. How far apart are they, and which way?`,`Each letter moves ${n} ${n>1?'places':'place'} ${d>0?'forward':'back'} in the alphabet, so ${v} becomes ${c}.`,'c'+u+v+d)};
+const ln=(q,a,h,w)=>num('logic',q,q,a,h,w);
+const order5=()=>{const o=shuf(NM).slice(0,5),[c,hi]=pick([['taller','tallest'],['older','oldest'],['faster','fastest']]),w=pick([1,2,3]),cl=shuf([0,1,2,3].map(i=>R(2)?`${o[i]} is ${c} than ${o[i+1]}.`:`${o[i+1]} is not as ${{taller:'tall',older:'old',faster:'fast'}[c]} as ${o[i]}.`));return LOG(`${cl.join(' ')} Who is ${['','second','third','fourth'][w]} ${hi}?`,o[w],o.filter((_,i)=>i!=w),`Write the names in a line, with the ${hi} first.`,`In order from the ${hi}: ${o.join(', ')}.`)};
+const ages=()=>{const[a,b]=shuf(NM),x=I(4,11),m=I(2,4);return ln(`${a} is ${m==2?'twice':m+' times'} as old as ${b}. Their ages add up to ${x*(m+1)}. How old is ${b}?`,x,`Think of ${b}'s age as one part. How many parts are there altogether?`,`There are ${m+1} equal parts in ${x*(m+1)}, so ${b} is ${x}. ${a} is ${x*m}.`)};
+const truth=()=>{const[q,a,x,y,z,why]=pick(TT5.concat(TT));return LOG(q+' What must be true?',a,[x,y,z],'Choose the one you can be completely sure about.',why)};
+const val=(t,n)=>{const d=String(n),i=R(d.length-1);if(d[i]=='0'||d.split(d[i]).length>2)return null;const p=d.length-1-i;return num(t,`In ${F(n)}, what is the ${d[i]} worth?`,`In the number ${n}, what is the ${d[i]} worth?`,d[i]*10**p,'Count the places from the right: ones, tens, hundreds, thousands, and so on.',`The ${d[i]} is worth ${F(d[i]*10**p)}.`)};
+const roundTo=(us,lo,hi)=>{const u=pick(us);let n;do n=I(lo,hi);while(n%u==0);const b=Math.floor(n/u)*u,a=n-b>=u/2?b+u:b;return num('place',`Round ${F(n)} to the nearest ${F(u)}.`,`Round ${n} to the nearest ${u}.`,a,`It sits between ${F(b)} and ${F(b+u)}. Which is closer?`,`${F(n)} is between ${F(b)} and ${F(b+u)}, and it rounds to ${F(a)}.`)};
+const mul=(a,b)=>{const t=Math.floor(a/10)*10,o=a-t;return num('tables',`${a} × ${b} = ?`,`What is ${a} times ${b}?`,a*b,`Split it up: ${t} times ${b}${o?`, and ${o} times ${b}`:''}.`+(o?' Then add them.':''),o?`${t} times ${b} is ${F(t*b)}, and ${o} times ${b} is ${F(o*b)}. Together that's ${F(a*b)}.`:`${a} times ${b} is ${F(a*b)}.`)};
+const ofAmt=(ds,e1,e2)=>{const d=pick(ds),n=I(2,d-1),e=I(e1,e2),N=d*e;return num('frac',`What is ${n}/${d} of ${N}?`,`What is ${fs(n,d)} of ${N}?`,n*e,`First find one ${DEN[d][0]}: ${N} divided by ${d}. Then times it by ${n}.`,`One ${DEN[d][0]} of ${N} is ${e}, so ${fs(n,d)} is ${n*e}.`)};
+const PCT=[[50,'1/2','0.5'],[25,'1/4','0.25'],[75,'3/4','0.75'],[10,'1/10','0.1'],[20,'1/5','0.2'],[40,'2/5','0.4'],[60,'3/5','0.6'],[80,'4/5','0.8'],[30,'3/10','0.3'],[70,'7/10','0.7'],[90,'9/10','0.9'],[1,'1/100','0.01']];
+const pctQ=()=>{const[p,f,d]=pick(PCT),o=shuf(PCT.filter(x=>x[0]!=p)).slice(0,2),k=R(3),w=f.split('/').map(Number),fw=w[1]==100?'one hundredth':fs(...w);return k==0?Pk('dec',`Which is the same as ${p}%?`,`Which is the same as ${p} percent?`,f,o.map(x=>x[1]),'Percent means out of 100.',`${p}% is ${p}/100, which is the same as ${f}.`):k==1?Pk('dec',`Which is the same as ${f}?`,`Which is the same as ${fw}?`,p+'%',o.map(x=>x[0]+'%'),'How many hundredths is that?',`${f} is ${p}/100, and that's ${p}%.`):Pk('dec',`What is ${p}% as a decimal?`,`What is ${p} percent as a decimal?`,d,[...o.map(x=>x[2]),p%10?'0.1':'0.0'+p/10],'Percent means hundredths, and hundredths need two places.',`${p}% is ${p} hundredths, which is ${d}.`)};
+const addDec=pl=>{const k=10**pl;let a=I(k+1,20*k),b=I(3,9*k);if(a%10==0)a++;if(b%10==0)b++;const s=R(2);if(!s&&b>a)[a,b]=[b,a];if(!s&&a==b)a+=3;const A=D(a/k),B=D(b/k),r=D((s?a+b:a-b)/k);return dec('dec',`${A} ${s?'+':'−'} ${B} = ?`,`What is ${A} ${s?'add':'take away'} ${B}?`,+r,'Line up the decimal points, then work from the right.',`${A} ${s?'add':'take away'} ${B} is ${r}.`)};
+const until=f=>{let q;do q=f();while(!q);return q};
+const T24=()=>{const h=I(1,11),m=pick([5,10,15,20,25,35,40,45,50]),f=(x,y)=>`${String(x).padStart(2,'0')}:${String(y).padStart(2,'0')}`;return Pk('meas',`What is ${h}:${String(m).padStart(2,'0')} pm in 24-hour time?`,`What is ${h} ${m<10?'oh '+m:m} p m in 24 hour time?`,f(h+12,m),[f(h,m),f(h+10,m)],'After midday, add 12 to the hour.',`${h} add 12 is ${h+12}, so it's ${f(h+12,m)}.`)};
+const trip=()=>{const a=I(7*12,16*12)*5,l=I(11,35)*5,b=a+l;return num('meas',`A train leaves at ${clockT(a)} and arrives at ${clockT(b)}, in 24-hour time. How many minutes is the trip?`,`A train leaves at ${clockT(a)} and arrives at ${clockT(b)}. How many minutes is the trip?`,l,'Count up to the next hour first. Then count on from there.',`From ${clockT(a)} to ${clockT(b)} is ${Math.floor(l/60)?`${Math.floor(l/60)} hour${l>=120?'s':''}${l%60?` and ${l%60} minutes, or ${l} minutes`:`, or ${l} minutes`}`:l+' minutes'}.`)};
+const conv=(list)=>{const[big,sm,k,vals]=pick(list),v=pick(vals);return dec('meas',`How many ${sm} are in ${v} ${big}?`,`How many ${sm} are in ${v} ${big}?`,v*k,`There are ${F(k)} ${sm} in one of the bigger unit.`,`${v} times ${F(k)} is ${D(v*k)}.`)};
+const money=x=>'$'+x.toFixed(2);
+const G5={
+tables(){const k=R(4);if(k<2)return mul(I(12,98),I(3,9));if(k==2){const a=I(2,9),b=I(2,9),z=pick([[10,10],[100,10],[10,1]]);return num('tables',`${a*z[0]} × ${b*z[1]} = ?`,`What is ${a*z[0]} times ${b*z[1]}?`,a*b*z[0]*z[1],`Do ${a} times ${b} first. Then put the zeros back.`,`${a} times ${b} is ${a*b}, so the answer is ${F(a*b*z[0]*z[1])}.`)}return mul(I(12,25),I(11,15))},
+divide(){const b=I(3,9),a=I(12,98);if(R(2))return num('divide',`${a*b} ÷ ${b} = ?`,`What is ${a*b} divided by ${b}?`,a,`Split it up. ${b} times ${Math.floor(a/10)*10} is ${b*Math.floor(a/10)*10}. What is left?`,`${b} times ${a} is ${a*b}, so the answer is ${a}.`);const r=I(1,b-1),n=a*b+r;return num('divide',`${n} ÷ ${b} = ${a} remainder ?`,`${n} divided by ${b} is ${a}, with what remainder?`,r,`${b} times ${a} is ${a*b}. How much is left over?`,`${n} take away ${a*b} leaves ${r}.`)},
+addsub(){const a=I(12000,68000),b=I(1200,9800),s=R(2),r=Math.round(b/1000)*1000,d=b-r;return num('addsub',`${F(a)} ${s?'+':'−'} ${F(b)} = ?`,`What is ${a} ${s?'add':'take away'} ${b}?`,s?a+b:a-b,`Try ${F(a)} ${s?'+':'−'} ${F(r)} first. `+(d?`Then ${(d>0)==!!s?'add':'take away'} ${Math.abs(d)}.`:''),`${F(a)} ${s?'add':'take away'} ${F(b)} is ${F(s?a+b:a-b)}.`)},
+place(){const k=R(3);if(!k)return roundTo([100,1000,10000],12000,94000);if(k==1)return until(()=>val('place',I(112345,987654)));const u=pick([1000,10000]),n=I(23000,87000),m=R(2);return num('place',`What is ${F(u)} ${m?'more':'less'} than ${F(n)}?`,`What is ${u} ${m?'more':'less'} than ${n}?`,m?n+u:n-u,'Only one place changes, unless you cross into the next one.',`The answer is ${F(m?n+u:n-u)}.`)},
+frac(){const k=R(6),d=pick([5,6,8,10,12]);
+ if(k==0){const a=I(2,d-1),b=I(d-a+1,d-1),n=a+b;return Fr(`${a}/${d} + ${b}/${d} = ?`,`What is ${fs(a,d)} add ${fs(b,d)}?`,n,d,'Add the tops. The answer is more than one whole, and that is fine.',`${a} and ${b} make ${n}, so it's ${n}/${d}. That's the same as ${mix(n,d)}.`)}
+ if(k==1){const e=pick([3,4,5,6,8]),w=I(1,4),x=I(1,e-1),n=w*e+x;return Fr(`Write ${w} ${x}/${e} as one fraction.`,`Write ${NW[w]} and ${fs(x,e)} as one fraction, with no whole number.`,n,e,`How many ${DEN[e][1]} are in ${w} whole${w>1?'s':''}? Then add ${x} more.`,`${w} times ${e} is ${w*e}, and ${x} more makes ${n}. So it's ${n}/${e}.`,{nomix:true})}
+ if(k==2)return bigger('frac',[[[1,2],[1,4],[3,4],[3,8],[5,8],[7,8]],[[1,5],[2,5],[3,10],[7,10],[4,5],[9,10]],[[1,3],[2,3],[1,6],[5,6],[5,12],[7,12]]]);
+ if(k==3)return ofAmt([3,4,5,6,8,10],4,12);
+ if(k==4){const[n,e]=pick([[2,3],[3,4],[2,5],[3,5],[4,5],[5,6],[3,8]]),m=I(2,5);return num('frac',`${n}/${e} = ?/${e*m}`,`${fs(n,e)} is the same as how many out of ${e*m}?`,n*m,`What was ${e} timesed by to get ${e*m}? Do the same to the top.`,`Times the top and bottom by ${m}: ${n} times ${m} is ${n*m}.`)}
+ return until(()=>{const a=I(1,3),x=I(1,d-1),y=I(1,d-1);if(x<=y)return null;return Fr(`${a} ${x}/${d} − ${y}/${d} = ?`,`What is ${NW[a]} and ${fs(x,d)}, take away ${fs(y,d)}?`,a*d+x-y,d,'The whole number can stay as it is. Just take away the fractions.',`${x} take away ${y} is ${x-y}, so it's ${a} ${x-y}/${d}.`)})},
+story(){const p=pick(NM),k=R(6),S=(q,a,h,w)=>num('story',q,q,a,h,w);
+ if(k==0){const c=I(8,15),r=I(1,c-1),b=I(4,9);return S(`${b*c+r} students are going to camp. Each minibus holds ${c}. How many minibuses are needed?`,b+1,'Divide, then think about the students left over. They need a seat too!',`${b} minibuses hold ${b*c}. ${r} ${r==1?'student is':'students are'} left, so they need ${b+1}.`)}
+ if(k==1){const a=I(3,6),b=I(6,9),n=100-a*b;return S(`${p} buys ${a} books for $${b} each and pays with a $100 note. How many dollars of change?`,n,'How much do the books cost altogether?',`The books cost ${a*b} dollars. 100 take away ${a*b} is ${n}.`)}
+ if(k==2){const a=I(12,35),b=I(4,9),c=I(10,40);return S(`A farmer plants ${b} rows of ${a} trees. ${c} trees don't grow. How many trees grow?`,a*b-c,'Work out all the trees first.',`${b} times ${a} is ${a*b}. Take away ${c} and you get ${a*b-c}.`)}
+ if(k==3){const a=I(120,380),b=I(3,6);return S(`${p} walks ${a} metres to school and back again each day. How many metres is that in ${b} days?`,a*2*b,'There and back means double it.',`One day is ${2*a} metres. Times ${b} is ${2*a*b}.`)}
+ if(k==4){const a=I(3,8),b=I(12,24),c=pick([2,3,4]);return S(`${a*c} boxes hold ${b} pencils each. They are shared equally between ${c} classes. How many pencils does each class get?`,a*b,'You could share out the boxes first.',`Each class gets ${a} boxes, and ${a} times ${b} is ${a*b}.`)}
+ const a=I(5,12)*50,b=I(2,6)*25;return S(`${p} has saved $${a}. A bike costs $${a+b*4}. If ${p} saves $${b} a week, how many weeks until there is enough?`,4,'How much more money is needed?',`${a+b*4} take away ${a} is ${b*4}. That takes 4 weeks at ${b} dollars a week.`)},
+numb(){const k=R(4);if(k==0){const a=I(3,9),b=I(4,12),N=a*b,w=[];for(let i=3;i<13;i++)if(N%i)w.push(String(i));return Pk('numb',`Which number is a factor of ${N}?`,`Which number is a factor of ${N}?`,String(a),shuf(w),`A factor divides into ${N} with nothing left over.`,`${a} times ${b} is ${N}, so ${a} is a factor.`)}
+ if(k==1){const a=I(4,9),m=a*I(5,12),w=[1,2,-1,-2].map(x=>m+x).filter(x=>x%a).map(String);return Pk('numb',`Which number is a multiple of ${a}?`,`Which number is a multiple of ${a}?`,String(m),w,`Multiples of ${a} are the answers in the ${a} times table.`,`${a} times ${m/a} is ${m}.`,{key:'m'+a+m})}
+ if(k==2){const[a,b]=pick([[4,6],[3,4],[6,8],[4,10],[6,9],[3,5],[2,7],[8,12],[5,6],[9,12]]),l=lcm(a,b);return num('numb',`What is the smallest number that is in both the ${a} and ${b} times tables?`,`What is the smallest number that is in both the ${a} and ${b} times tables?`,l,`Count up in ${b}s. Stop at the first one that is also in the ${a} times table.`,`${l} is ${a} times ${l/a}, and ${b} times ${l/b}.`)}
+ const[a,b,g]=pick([[12,18,6],[16,24,8],[15,20,5],[14,21,7],[18,27,9],[20,30,10],[8,20,4],[9,15,3],[24,36,12]]);return num('numb',`What is the biggest number that divides into both ${a} and ${b}?`,`What is the biggest number that divides into both ${a} and ${b}?`,g,`List the factors of ${a}. Which ones also go into ${b}?`,`${g} goes into ${a} ${a/g} times and into ${b} ${b/g} times.`)},
+dec(){const k=R(5);if(k<2)return pctQ();if(k==2)return addDec(1);if(k==3){const w=R(5),c=pick([['5','45','405'],['7','68','609'],['3','29','218'],['62','6','599'],['81','8','79'],['4','39','095']]).map(x=>`${w}.${x}`);return Pk('dec','Which decimal is the biggest?','Which decimal is the biggest?',[...c].sort((a,b)=>b-a)[0],c,'Compare the tenths first. A longer decimal is not always bigger!',`Line up the points: ${c.map(x=>(+x).toFixed(3)).join(', ')}.`,{key:'d'+c})}
+ const n=I(11,199),a=n%10?n:n+3,r=Math.round(a/10+1e-9);return num('dec',`Round ${D(a/10)} to the nearest whole number.`,`Round ${D(a/10)} to the nearest whole number.`,r,'Look at the tenths. 5 or more rounds up.',`${D(a/10)} is closest to ${r}.`+(a%10==5?' Halfway rounds up.':''))},
+meas(){const k=R(6);if(k==0)return T24();if(k==1)return trip();if(k==2)return conv([['kilometres','metres',1000,[2,3,1.5,2.5,4.5]],['metres','centimetres',100,[3,7,1.5,2.5]],['kilograms','grams',1000,[2,4,1.5,3.5]],['litres','millilitres',1000,[3,5,2.5,0.5]],['hours','minutes',60,[2,3,1.5,2.5]]]);
+ const w=I(5,15),h=I(3,w-1);if(k==3)return num('meas',`A rectangle is ${w} cm long and ${h} cm wide. What is its area in square centimetres?`,`A rectangle is ${w} centimetres long and ${h} centimetres wide. What is its area in square centimetres?`,w*h,'Area is the space inside. Times the length by the width.',`${w} times ${h} is ${w*h}.`);
+ if(k==4)return num('meas',`A rectangle has an area of ${w*h} square metres. It is ${w} metres long. How many metres wide is it?`,`A rectangle has an area of ${w*h} square metres. It is ${w} metres long. How many metres wide is it?`,h,`${w} times what makes ${w*h}?`,`${w*h} divided by ${w} is ${h}.`);
+ const a=pick([[I(20,80),'acute'],[90,'right'],[I(100,170),'obtuse'],[I(190,340),'reflex']]);return Pk('meas',`What kind of angle is ${a[0]} degrees?`,`What kind of angle is ${a[0]} degrees?`,a[1],['acute','obtuse','reflex','right'],'A square corner is 90 degrees, and a straight line is 180.','Acute is less than 90. Right is exactly 90. Obtuse is between 90 and 180. Reflex is more than 180.')},
+spell:spellFrom(S5),apos:fromBank('apos',Q5,'Read it aloud. Where do you pause, and who is speaking or owning?'),homo:fromBank('homo',H5,TH.homo),gram:fromBank('gram',R5,'Say the whole sentence slowly. What job is each word doing?'),words:fromBank('words',M5,'Is there a part of the word you already know?'),
+numpat(){const k=R(6),a=I(1,5);if(k==0){const o=I(0,4),f=I(1,3);return seq([0,1,2,3,4,5].map(i=>(i+f)**2+o),'Write down the jumps. Do they grow in a pattern?',o?`They are square numbers with ${o} added.`:'They are square numbers, like 3 times 3 and 4 times 4.')}if(k==1)return seq([0,1,2,3,4,5].map(i=>I(0,0)+a*3**i),'Is it adding, or is it timesing?','Each number is 3 times the one before.');if(k==2){const s=[a];for(let i=0;i<5;i++)s.push(s[i]*2+1);return seq(s,'Try doubling. How close do you get?','Double it, then add 1.')}if(k==3){const e=I(1,5);return seq([0,1,2,3,4,5].map(i=>e*2**(6-i)),'Each one is much smaller. What could it be divided by?','Each number is half of the one before.')}if(k==4){const m=I(3,6),c=I(1,5),x=shuf([2,3,4,5,6,7,8,9]).slice(0,4).sort((p,q)=>p-q),f=n=>m*n-c;return num('numpat',`A number machine does this:\n${x.slice(0,3).map(n=>`${n} → ${f(n)}`).join('\n')}\n${x[3]} → ?`,`A number machine turns ${x.slice(0,3).map(n=>`${n} into ${f(n)}`).join(', ')}. What does it turn ${x[3]} into?`,f(x[3]),'It times by something, then takes something away.',`The rule is times ${m}, then take away ${c}. So ${x[3]} becomes ${f(x[3])}.`)}return G.numpat()},
+shapes(){return[latin,spin3,G.shapes][R(3)]()},verbal:verb(V5,O5,[1,2,-1]),
+logic(){const k=R(5);if(k==0)return order5();if(k==1)return ages();if(k==2)return truth();if(k==3){const[a,b]=shuf(NM),d=2*I(1,5),s=I(6,15);return ln(`${a} and ${b} have ${2*s+d} cards altogether. ${a} has ${d} more than ${b}. How many cards does ${b} have?`,s,`Put ${a}'s extra ${d} to one side first. Then share the rest equally.`,`${2*s+d} take away ${d} is ${2*s}. Half of that is ${s}.`)}return G.logic()}};
+const G6={
+tables(){const k=R(3);if(k==0)return mul(I(23,98),I(12,49));if(k==1)return mul(pick([1,2,3,4,5,6])*100+I(11,98),I(4,9));const a=I(3,9),b=I(3,9);return num('tables',`${F(a*100)} × ${b*100} = ?`,`What is ${a*100} times ${b*100}?`,a*b*10000,`Do ${a} times ${b} first. Then count the zeros.`,`${a} times ${b} is ${a*b}, and there are four zeros to put back: ${F(a*b*10000)}.`)},
+divide(){const k=R(3);if(k==0){const b=I(3,9),a=I(112,480);return num('divide',`${F(a*b)} ÷ ${b} = ?`,`What is ${a*b} divided by ${b}?`,a,`Start with the hundreds: how many ${b}s go into ${F(a*b)}?`,`${b} times ${a} is ${F(a*b)}.`)}if(k==1){const b=pick([11,12,15,20,25]),a=I(6,24);return num('divide',`${a*b} ÷ ${b} = ?`,`What is ${a*b} divided by ${b}?`,a,`10 times ${b} is ${10*b}. Use that to get close.`,`${b} times ${a} is ${a*b}.`)}const b=pick([2,4,5]),n=b*I(5,30)+I(1,b-1);return dec('divide',`${n} ÷ ${b} = ?\nWrite it as a decimal.`,`What is ${n} divided by ${b}? Give your answer as a decimal.`,n/b,`What is left over after the whole number? Share that too.`,`${n} divided by ${b} is ${D(n/b)}.`)},
+addsub(){const a=I(210000,680000),b=I(21000,98000),s=R(2);if(R(3)){const r=Math.round(b/10000)*10000;return num('addsub',`${F(a)} ${s?'+':'−'} ${F(b)} = ?`,`What is ${a} ${s?'add':'take away'} ${b}?`,s?a+b:a-b,`Estimate first: ${F(a)} ${s?'+':'−'} ${F(r)} is ${F(s?a+r:a-r)}. Then work it out in columns.`,`The answer is ${F(s?a+b:a-b)}.`)}const x=I(1200,6400),y=I(1200,6400),z=I(200,980);return num('addsub',`${F(x)} + ${F(y)} − ${z} = ?`,`What is ${x} add ${y}, take away ${z}?`,x+y-z,'Do it in two steps, from left to right.',`${F(x)} add ${F(y)} is ${F(x+y)}. Take away ${z} and you get ${F(x+y-z)}.`)},
+place(){const k=R(3);if(k==0)return roundTo([10000,100000,1000000],1200000,9400000);if(k==1)return until(()=>val('place',I(1123456,9876543)));const n=I(3,9),d=I(1,9),M=n*1e6+d*1e5;return num('place',`Write ${n}.${d} million in digits.`,`Write ${n} point ${d} million in digits.`,M,'One million has six zeros. The first place after the point is hundred thousands.',`${n}.${d} million is ${F(M)}.`)},
+frac(){const k=R(5);if(k==0){const[d,m]=pick([[2,4],[2,6],[2,8],[2,10],[3,6],[3,9],[3,12],[4,8],[4,12],[5,10],[6,12]]),x=m/d,a=I(1,d-1),s=R(2);let b;do b=I(1,m-1);while(!s&&b>=a*x);if(!s&&a*x<2)return G6.frac();const n=s?a*x+b:a*x-b;return Fr(`${a}/${d} ${s?'+':'−'} ${b}/${m} = ?`,`What is ${fs(a,d)} ${s?'add':'take away'} ${fs(b,m)}?`,n,m,`Change ${a}/${d} so it has ${m} on the bottom.`,`${a}/${d} is the same as ${a*x}/${m}. ${a*x} ${s?'add':'take away'} ${b} is ${n}, so it's ${n}/${m}.`)}
+ if(k==1)return bigger('frac',[[[1,2],[2,3],[3,4],[2,5],[3,5],[5,6],[7,10],[1,3]],[[3,8],[5,8],[1,2],[2,3],[5,6],[7,12],[3,4]]]);
+ if(k==2)return ofAmt([5,6,8,10,12],8,25);
+ if(k==3){const[n,d]=pick([[1,2],[2,3],[3,4],[3,5],[2,5],[5,6],[3,8],[1,3],[1,4],[4,5]]),m=I(2,6);return Fr(`Write ${n*m}/${d*m} in its simplest form.`,`Write ${n*m} over ${d*m} in its simplest form.`,n,d,`What is the biggest number that divides into both ${n*m} and ${d*m}?`,`Divide the top and bottom by ${m}: it becomes ${n}/${d}.`,{exact:true})}
+ const d=pick([3,4,5,8]),n=I(2,d-1),w=I(2,6);return Fr(`${w} × ${n}/${d} = ?`,`What is ${NW[w]} times ${fs(n,d)}?`,w*n,d,`That's ${w} lots of ${fs(n,d)}. Only the top number changes.`,`${w} times ${n} is ${w*n}, so it's ${w*n}/${d}`+(w*n>=d?`, or ${mix(w*n,d)}.`:'.'))},
+story(){const p=pick(NM),k=R(6),S=(q,a,h,w)=>num('story',q,q,a,h,w);
+ if(k==0){const pc=pick([10,20,25,50]),c=I(2,9)*20;return S(`A jacket costs $${c}. It is ${pc}% off in a sale. How many dollars is it now?`,c-c*pc/100,`First find ${pc}% of ${c}. Then take it away.`,`${pc}% of ${c} is ${c*pc/100}. ${c} take away ${c*pc/100} is ${c-c*pc/100}.`)}
+ if(k==1){const s=pick([60,80,90,100]),h=pick([1.5,2.5,3,4]);return S(`A car travels at ${s} kilometres an hour. How many kilometres does it go in ${h==1.5?'one and a half':h==2.5?'two and a half':h} hours?`,s*h,'Work out the whole hours first. Then add any half hour.',`${s} times ${h} is ${s*h}.`)}
+ if(k==2){const a=pick([2,3,4]),c=I(50,150)*2,m=pick([2,3,5]);return S(`A recipe for ${a} people uses ${c*a/2} grams of rice. How many grams are needed for ${a*m} people?`,c*a/2*m,'How many times more people are there?',`There are ${m} times as many people, so ${c*a/2} times ${m} is ${c*a/2*m}.`)}
+ if(k==3){const a=I(12,28),b=I(9,18),c=I(20,90);return S(`A hall has ${a} rows of ${b} chairs. ${c} chairs are empty. How many people are sitting down?`,a*b-c,'Find the total number of chairs first.',`${a} times ${b} is ${a*b}. Take away ${c} and you get ${a*b-c}.`)}
+ if(k==4){const n=pick([3,4,5,6]),u=I(5,19)/2;return{...dec('story',`${n} identical pens cost ${money(n*u)}. How much does one pen cost in dollars?`,`${n} identical pens cost ${D(n*u)} dollars. How much does one pen cost?`,u,`Share ${money(n*u)} equally between ${n} pens.`,`${money(n*u)} divided by ${n} is ${money(u)}.`)}}
+ const f=pick([3,4,5]),e=I(12,40);return S(`${p} spends 1/${f} of some money and has $${e*(f-1)} left. How many dollars were there at the start?`,e*f,`What fraction is left? Use that to find one ${DEN[f][0]}.`,`${f-1} ${DEN[f][1]} is ${e*(f-1)}, so one ${DEN[f][0]} is ${e}. The whole amount is ${e*f}.`)},
+numb(){const k=R(5);if(k<2){const a=I(2,9),b=I(2,9),c=I(2,9);if(R(2))return num('numb',`${a} + ${b} × ${c} = ?`,`What is ${a}, plus ${b} times ${c}? Remember the order.`,a+b*c,'Times and divide come before add and take away.',`${b} times ${c} is ${b*c}. Then add ${a} to get ${a+b*c}.`);const d=I(2,5);return num('numb',`(${a} + ${b}) × ${c} − ${d} = ?`,`In brackets, ${a} plus ${b}. Then times ${c}, then take away ${d}. What is it?`,(a+b)*c-d,'Brackets first. Then times. Then take away.',`${a+b} times ${c} is ${(a+b)*c}. Take away ${d} and you get ${(a+b)*c-d}.`)}
+ if(k==2){const c=shuf([21,27,33,39,49,51,57,63,77,87,91]).slice(0,2),a=pick([11,13,17,19,23,29,31,37,41,43,47,53,59,61]);return Pk('numb','Which number is prime?','Which number is prime?',String(a),c.map(String),'A prime number only divides by 1 and itself. Try dividing by 3 and 7.',`${a} is prime. ${c.map(n=>{const f=[3,7].find(x=>n%x==0);return`${n} is ${f} times ${n/f}`}).join(', and ')}.`,{key:'p'+a+c})}
+ if(k==3){const n=I(4,12);return num('numb',`${n}² = ?`,`What is ${n} squared?`,n*n,`Squared means ${n} times ${n}.`,`${n} times ${n} is ${n*n}.`)}
+ const s=I(1,9),f=I(s+1,s+10),a=s-f,N=x=>x<0?'−'+-x:String(x);return Pk('numb',`It is ${s}°C. The temperature drops by ${f} degrees. What is it now?`,`It is ${s} degrees. The temperature drops by ${f} degrees. What is it now?`,N(a)+'°C',[N(-a)+'°C',N(a-1)+'°C',N(a+1)+'°C'],'Count down past zero.',`${s} down to zero is ${s}. Then ${f-s} more below zero is ${N(a)}.`)},
+dec(){const k=R(5);if(k==0)return addDec(2);if(k==1){const a=I(12,989)/100,m=pick([10,100,1000]);return dec('dec',`${D(a)} × ${m} = ?`,`What is ${D(a)} times ${m}?`,a*m,`Every digit moves ${String(m).length-1} place${m>10?'s':''} to the left.`,`${D(a)} times ${m} is ${D(a*m)}.`)}if(k==2){const a=I(12,989),m=pick([10,100]);return dec('dec',`${a} ÷ ${m} = ?`,`What is ${a} divided by ${m}?`,a/m,`Every digit moves ${m>10?'2 places':'1 place'} to the right.`,`${a} divided by ${m} is ${D(a/m)}.`)}if(k==3){const p=pick([10,20,25,30,50,75,5]),n=I(2,15)*20;return num('dec',`What is ${p}% of ${n}?`,`What is ${p} percent of ${n}?`,p*n/100,p%10?p==5?`Find 10% first. Then halve it.`:`Find 25% first by dividing by 4.`:p==50?'50% is a half.':'Find 10% first by dividing by 10.',`${p}% of ${n} is ${p*n/100}.`)}return pctQ()},
+meas(){const k=R(5);if(k==0){const a=I(3,10),b=I(2,8),c=I(2,6);return num('meas',`A box is ${a} cm long, ${b} cm wide and ${c} cm high. What is its volume in cubic centimetres?`,`A box is ${a} centimetres long, ${b} centimetres wide and ${c} centimetres high. What is its volume in cubic centimetres?`,a*b*c,'Times all three sides together.',`${a} times ${b} is ${a*b}, and times ${c} is ${a*b*c}.`)}
+ if(k==1){const a=I(5,33)*5;return num('meas',`Two angles make a straight line. One is ${a} degrees. What is the other?`,`Two angles make a straight line. One is ${a} degrees. What is the other?`,180-a,'Angles on a straight line add up to 180 degrees.',`180 take away ${a} is ${180-a}.`)}
+ if(k==2){const a=I(8,26)*5,b=I(8,26)*5;return num('meas',`Three angles meet at a point and go all the way around. Two are ${a} and ${b} degrees. What is the third?`,`Three angles meet at a point and go all the way around. Two are ${a} and ${b} degrees. What is the third?`,360-a-b,'Angles all the way around a point add up to 360 degrees.',`${a} add ${b} is ${a+b}. 360 take away ${a+b} is ${360-a-b}.`)}
+ if(k==3)return conv([['kilometres','metres',1000,[0.75,1.25,3.4,0.6]],['metres','centimetres',100,[1.35,0.8,2.07]],['kilograms','grams',1000,[0.25,1.75,2.3]],['litres','millilitres',1000,[0.75,1.2,3.05]],['metres','millimetres',1000,[0.5,1.2,0.35]]]);return trip()},
+spell:spellFrom(S6),apos:fromBank('apos',Q6,'Read it aloud. Where do you pause, and which words belong together?'),homo:fromBank('homo',H6,TH.homo),gram:fromBank('gram',R6,'Say the whole sentence slowly. What job is each part doing?'),words:fromBank('words',M6,'Is there a part of the word you already know?'),
+numpat(){const k=R(6),a=I(1,4);if(k==0){const s=[a];for(let i=0;i<5;i++)s.push(s[i]+2**(i+1));return seq(s,'Write down the jumps. What happens to them each time?','The jumps double each time: 2, 4, 8, 16, 32.')}if(k==1){const s=[a+1];for(let i=0;i<5;i++)s.push(s[i]*3-1);return seq(s,'Try timesing by 3. How close do you get?','Times by 3, then take away 1.')}if(k==2)return seq([1,2,3,4,5,6].map(i=>i*(i+1)/2+a-1),'Write down the jumps between the numbers.','The jumps go up by one each time: 2, 3, 4, 5, 6.');if(k==3){const s=[a];for(let i=0;i<5;i++)s.push(i%2?s[i]+3:s[i]*2);return seq(s,'Two different steps take turns.','Double it, then add 3, over and over.')}if(k==4)return seq([1,2,3,4,5,6].map(i=>i**3),'Try timesing a number by itself, then by itself again.','They are cube numbers, like 2 times 2 times 2.');return G5.numpat()},
+shapes(){return[latin,latin,spin3][R(3)]()},verbal:verb(V6,O6,[3,-1,-2,-3]),
+logic(){const k=R(6);if(k==0)return order5();if(k==1)return ages();if(k==2)return truth();if(k==3){const c=I(3,9),h=I(3,9);return ln(`A farm has chickens and cows. There are ${c+h} heads and ${4*c+2*h} legs. How many cows are there?`,c,'Pretend they are all chickens. How many legs are extra?',`All chickens would have ${2*(c+h)} legs. There are ${2*c} extra, and each cow has 2 extra, so there are ${c} cows.`)}if(k==4){const n=I(4,8);return ln(`${n} people are at a party. Everyone shakes hands once with everyone else. How many handshakes is that?`,n*(n-1)/2,`Each person shakes ${n-1} hands. But don't count each handshake twice!`,`${n} times ${n-1} is ${n*(n-1)}. Halve it, because each handshake has two people: ${n*(n-1)/2}.`)}return G5.logic()}};
+const GY={4:G,5:G5,6:G6},years=()=>{const l=[4,5,6].filter(y=>(P.set.years||[]).includes(y));return l.length?l:[4]},sk=(t,y)=>y>4?t+y:t,hasY=t=>years().some(y=>y>=(T[t][2]||4));
+const pairs=ts=>ts.flatMap(t=>years().filter(y=>y>=(T[t][2]||4)).map(y=>[t,y])),gen=([t,y])=>({...GY[y][t](),y});
+const LATER={tables:'Multiplying',apos:'Punctuation'},tname=(t,y=years()[0])=>y>4&&LATER[t]||T[t][0];
 const ownWords=()=>[...new Set(P.set.own.split(/[\s,;]+/).map(w=>w.replace(/[^\p{L}'’-]/gu,'').replace(/’/g,"'")).filter(w=>w.length>1))].slice(0,60);
 // what she said or typed -> number
 const W={};('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen').split(' ').forEach((w,i)=>W[w]=i);'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w,i)=>W[w]=20+10*i);W.fourty=40;
 const numOf=s=>{s=String(s).toLowerCase().replace(/(\d)[, ](?=\d{3}\b)/g,'$1').replace(/[-–]/g,' ').replace(/[^a-z0-9 ]/g,' ').trim();const one={to:2,too:2,won:1,for:4,ate:8,tree:3,free:3,sex:6}[s];if(one)return one;let out=null,tot=0,cur=0,on=false;const flush=()=>{if(on)out=tot+cur;tot=cur=0;on=false};
  for(const t of s.split(/\s+/)){const n=/^\d+$/.test(t)?+t:W[t];if(n!==undefined){if(on&&cur&&cur%100){if(cur<10&&n<10)cur=cur*10+n;else if(cur<10&&n<100)cur=cur*100+n;else if(cur%10==0&&n<10)cur+=n;else{flush();cur=n}}else cur+=n;on=true}else if(t=='hundred'){cur=(cur||1)*100;on=true}else if(t=='thousand'){tot+=(cur||1)*1000;cur=0;on=true}else if(t=='a'||t=='and'&&on);else flush()}flush();return out};
-const fracOf=s=>{s=String(s).toLowerCase();let m=s.match(/(\d+)\s*\/\s*(\d+)/);if(m)return[+m[1],+m[2]];m=s.match(/(.+?)\s+(?:over|out of)\s+(.+)/);if(m){const a=numOf(m[1]),b=numOf(m[2]);return a!=null&&b?[a,b]:null}for(const d in DEN){m=s.match(new RegExp(`^(.*?)\\s*\\b(${DEN[d].join('|')}${d==4?'|fourths?':''})\\b`));if(m)return[numOf(m[1])??1,+d]}return null};
-const mark=(q,v)=>{if(q.kind=='num'){const n=numOf(v);return n==null?null:n===q.a}if(q.kind=='frac'){const f=fracOf(v),[a,b]=q.a.split('/').map(Number);return f&&f[1]?f[0]*b===a*f[1]:null}if(q.kind=='spell'){v=v.trim().replace(/’/g,"'").toLowerCase();return v?v===q.a.toLowerCase():null}return v===q.a};
+const fracOf=s=>{s=String(s).toLowerCase().trim();let m=s.match(/(\d+)\s+(?:and\s+)?(\d+)\s*\/\s*(\d+)$/);if(m)return[m[1]*m[3]+ +m[2],+m[3]];m=s.match(/^(.+?)\s+and\s+(.+)$/);if(m&&!/over|out of|hundred/.test(m[1])){const w=numOf(m[1]),f=fracOf(m[2]);if(w!=null&&f&&f[0]<f[1])return[w*f[1]+f[0],f[1]]}m=s.match(/(\d+)\s*\/\s*(\d+)/);if(m)return[+m[1],+m[2]];m=s.match(/(.+?)\s+(?:over|out of)\s+(.+)/);if(m){const a=numOf(m[1]),b=numOf(m[2]);return a!=null&&b?[a,b]:null}for(const d in DEN){m=s.match(new RegExp(`^(.*?)\\s*\\b(${DEN[d].join('|')}${d==4?'|fourths?':''})\\b`));if(m)return[numOf(m[1])??1,+d]}return null};
+const decOf=s=>{s=String(s).toLowerCase().replace(/(\d),(?=\d{3}\b)/g,'$1');const d=s.match(/\d*\.\d+/g);if(d)return+d.pop();const p=s.split(/\s*\bpoint\b\s*/);if(p.length==2){const t=p[1].split(/[\s-]+/).map(w=>/^\d+$/.test(w)?w:W[w]??(w=='oh'||w=='o'?0:null)).filter(x=>x!=null).join('');if(t)return+((numOf(p[0])||0)+'.'+t)}return numOf(s)};
+const mark=(q,v)=>{if(q.kind=='dec'){const n=decOf(v);return n==null?null:Math.abs(n-q.a)<1e-9}if(q.kind=='num'){const n=numOf(v);return n==null?null:n===q.a}if(q.kind=='frac'){const f=fracOf(v),[a,b]=q.a.split('/').map(Number);if(q.nomix&&/\d\s+\d/.test(v))return null;return f&&f[1]?q.exact?f[0]===a&&f[1]===b:f[0]*b===a*f[1]:f||!/^\s*\d+\s*$/.test(v)?null:v*b===a}if(q.kind=='spell'){v=v.trim().replace(/’/g,"'").toLowerCase();return v?v===q.a.toLowerCase():null}return v===q.a};
 // saving: db when available, otherwise this browser
 let store=null,ready=false,setDirty=false,pend=[],busy=false,again=false,hurt=false;
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -347,52 +673,52 @@ const browserEar=()=>{const C=window.SpeechRecognition||window.webkitSpeechRecog
  stop:()=>{try{rec?.stop()}catch{}return Promise.race([ended,new Promise(z=>setTimeout(z,1500))])}}};
 // quiz
 let view='home',S=null,chat=[],askAI=null,thinking=null,gate=null;
-const topicsOn=()=>{const on=Object.keys(T).filter(t=>!P.set.off.includes(t));return on.length?on:Object.keys(T)};
-const weighted=ts=>{const w=ts.map(t=>{const[r,n]=P.topics[t]||[0,0];return 1+3*(1-(r+2)/(n+3))});let x=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<ts.length;i++)if((x-=w[i])<0)return ts[i];return ts[0]};
+const topicsOn=()=>{const on=Object.keys(T).filter(t=>!P.set.off.includes(t));const l=on.filter(hasY);return l.length?l:Object.keys(T).filter(hasY)};
+const weighted=ps=>{const w=ps.map(([t,y])=>{const[r,n]=P.topics[sk(t,y)]||[0,0];return 1+3*(1-(r+2)/(n+3))});let x=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<ps.length;i++)if((x-=w[i])<0)return ps[i];return ps[0]};
 const RT=Object.keys(T).filter(t=>T[t][1]=='r'),rOn=()=>{const l=RT.filter(t=>!P.set.off.includes(t));return l.length?l:RT};
 const clock=()=>{const e=$('time');if(e)e.textContent=S.left==null?'':`${Math.floor(S.left/60)}:${String(S.left%60).padStart(2,'0')} left`};
 setInterval(()=>{if(view!='quiz'||!S?.test||S.left==null||document.hidden)return;S.left--;clock();if(S.left<=0){S.late=true;show('done')}},1000);
-const start=t=>{const test=t=='test',ts=test?rOn():t=='mix'?topicsOn():[t],keys=new Set,list=[];let guard=0;while(list.length<(test?12:P.set.len)){const f=P.set.focus,q=G[t=='mix'&&ts.includes(f)&&list.length%2==0?f:test?ts[list.length%ts.length]:weighted(ts)]();if(keys.has(q.key)&&guard++<200)continue;keys.add(q.key);list.push(q)}if(t=='mix'||test)list.splice(0,list.length,...shuf(list));S={t,test,left:test&&P.set.pace?P.set.pace*12:null,list,i:0,res:[],tries:0,done:false,run:0,got:0,typed:''};show('quiz')};
+const start=t=>{const test=t=='test',ts=test?rOn():t=='mix'?topicsOn():[t],keys=new Set,list=[];let guard=0;while(list.length<(test?12:P.set.len)){const f=P.set.focus,one=t=='mix'&&ts.includes(f)&&list.length%2==0?[f]:test?[ts[list.length%ts.length]]:ts,q=gen(weighted(pairs(one)));if(keys.has(q.key)&&guard++<200)continue;keys.add(q.key);list.push(q)}if(t=='mix'||test)list.splice(0,list.length,...shuf(list));S={t,test,left:test&&P.set.pace?P.set.pace*12:null,list,i:0,res:[],tries:0,done:false,run:0,got:0,typed:''};show('quiz')};
 const YES=['Yes! Spot on.','Brilliant!','You got it!','Lovely work!','Squawk! Correct!','Exactly right!'];
 const Q=()=>S.list[S.i];
 const sayQ=async()=>{const q=Q(),ok=await speak(q.say);if(q.kind=='spell'&&!ok&&Q()===q&&view=='quiz')peek()};
 const peek=()=>{const q=Q(),p=$('peek');if(!p||S.done||$('ans').value)return;p.hidden=false;p.textContent=q.w;bub('Look at the word carefully. It hides when you start typing!')};
 const showQ=(resume)=>{const q=Q();V.innerHTML=`<div class="dots" role="img" aria-label="Question ${S.i+1} of ${S.list.length}">${S.list.map((_,i)=>`<i class="${S.test&&S.res[i]?'a':S.res[i]||''} ${i==S.i?'c':''}"></i>`).join('')}</div>
-<div class="row"><h3 style="margin-right:auto">${T[q.t][0]}${q.again?', another go':''}</h3><b id="time"></b><button id="rep">${S.test?"Read it to me":"Say it again"}</button></div>
+<div class="row"><h3 style="margin-right:auto">${tname(q.t,q.y)}${years().length>1?', Year '+(q.y||4):''}${q.again?', another go':''}</h3><b id="time"></b><button id="rep">${S.test?"Read it to me":"Say it again"}</button></div>
 <p id="q" style="white-space:pre-line">${esc(q.q)}</p>${q.bar?bars(q.bar):''}${q.line?line(q.line):''}${art(q)}<h1 id="peek" hidden></h1>
 ${q.kind=='pick'?`<div class="picks ${q.pic?'pics':''}">${q.ch.map((c,i)=>`<button data-c="${i}"><span>${i+1}</span>${q.pic?draw(c):esc(c)}</button>`).join('')}</div>`:''}
-<form class="row" id="f">${q.kind=='pick'?'':`<input id="ans" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${q.kind=='num'?'inputmode="numeric"':''} placeholder="${q.kind=='frac'?'like 1/2':'Your answer'}"><button class="go" id="chk">Check</button>`}${q.kind=='spell'?'':'<button type="button" id="mic" hidden>Speak</button>'}<button type="button" class="go" id="next" hidden>${'Next'}</button>${S.test?'<button type="button" id="skip">Skip</button>':""}<button type="button" id="why" hidden>Ask Pip about this</button></form>`;
+<form class="row" id="f">${q.kind=='pick'?'':`<input id="ans" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${q.kind=='num'?'inputmode="numeric"':q.kind=='dec'?'inputmode="decimal"':''} placeholder="${q.kind=='frac'?'like 1/2':'Your answer'}"><button class="go" id="chk">Check</button>`}${q.kind=='spell'?'':'<button type="button" id="mic" hidden>Speak</button>'}<button type="button" class="go" id="next" hidden>${'Next'}</button>${S.test?'<button type="button" id="skip">Skip</button>':""}<button type="button" id="why" hidden>Ask Pip about this</button></form>`;
  micUI();const a=$('ans');$('rep').onclick=()=>canTalk()?sayQ():q.kind=='spell'?peek():bub('Sound is off. Turn it on at the top.');
  if(a){a.oninput=()=>{S.typed=a.value;$('peek').hidden=true};if(resume)a.value=S.typed;if(matchMedia('(hover:hover)').matches)a.focus()}
  V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(q.ch[b.dataset.c],b));
  $('f').onsubmit=e=>{e.preventDefault();if(S.done)next();else if(a)answer(a.value)};$('next').onclick=next;if($('skip'))$('skip').onclick=()=>{S.res[S.i]='n';S.run=0;next()};clock();
  $('why').onclick=()=>{const s=`Can you help me understand this question? ${q.q}${q.kind=='spell'?' The word is '+q.w+'.':''} The answer is ${q.a}.`;show('chat');ask(s)};
  const m=$('mic');if(m)m.onclick=()=>listen(t=>{if(S.done||Q()!==q)return;if(q.kind=='pick'){const u=t.toLowerCase().replace(/[.!?]/g,'').trim(),n=/^(?:(?:number|option|answer) )?(?:[1234]|one|two|three|four|won|to|too|free|tree|for)$/.test(u)?numOf(u.split(' ').pop()):0,fr=q.t=='frac'&&fracOf(t)?.join('/'),c=q.ch.find(c=>c.toLowerCase()==t.toLowerCase().replace(/[.!?]$/,'')||c===fr);const v=n>=1&&n<=q.ch.length?q.ch[n-1]:q.t=='homo'?null:c;v?answer(v):bub(`I heard "${t}". Say its number, or tap one.`);return}
-  const g=q.kind=='num'?numOf(t):fracOf(t)?.join('/');if(g==null){bub(`I heard "${t}". Can you say just the answer?`);return}a.value=S.typed=String(g);if(mark(q,a.value))answer(a.value);else bub(`I heard ${g}. If that's your answer, press Check. If I got it wrong, say it again.`)});
+  const g=q.kind=='num'?numOf(t):q.kind=='dec'?decOf(t):fracOf(t)?.join('/');if(g==null){bub(`I heard "${t}". Can you say just the answer?`);return}a.value=S.typed=String(g);if(mark(q,a.value))answer(a.value);else bub(`I heard ${g}. If that's your answer, press Check. If I got it wrong, say it again.`)});
  if(resume){if(S.done)finish(false);return}
  if(S.test){bub(S.i?'Keep going!':'Challenge time! No hints this round. If one is too hard, skip it.');return}
  bub(q.again?"Let's try this one again. You know more now!":q.kind=='spell'?(canTalk()?'Listen, then spell the word.':'Look, then spell the word.'):q.kind=='pick'?'Tap the one you think is right.'+(mic()?' Or say its number.':''):'Take your time.');
  sayQ()};
-const answer=(v,b)=>{if(S.done)return;const q=Q(),ok=mark(q,v);if(ok===null){bub(q.kind=='num'?'Give me a number.':q.kind=='frac'?'Write it like 1/2.':'Have a go! Type the word.');return}
- if(S.test){S.run=ok?S.run+1:0;if(ok)S.got++;S.res[S.i]=ok?'y':'n';record({t:q.t,first:ok,star:ok,run:S.run,d:day(),pic:q.pic,q:q.q,a:String(q.a)});return next()}
+const answer=(v,b)=>{if(S.done)return;const q=Q(),ok=mark(q,v);if(ok===null){bub(/num|dec/.test(q.kind)?'Give me a number.':q.kind=='frac'?q.nomix?'Write it as one fraction, like 7/4.':'Write it like 1/2.':'Have a go! Type the word.');return}
+ if(S.test){S.run=ok?S.run+1:0;if(ok)S.got++;S.res[S.i]=ok?'y':'n';record({t:sk(q.t,q.y),first:ok,star:ok,run:S.run,d:day(),pic:q.pic,q:q.q,a:String(q.a)});return next()}
  if(!ok&&++S.tries<2){S.run=0;if(b)b.disabled=true;bub('Not quite, but good try!\n'+q.hint);speak('Not quite, but good try! '+q.hint);$('ans')?.select();return}
  const first=ok&&!S.tries;S.run=first?S.run+1:0;if(ok)S.got++;S.res[S.i]=first?'y':ok?'h':'n';S.done=true;if(!ok&&!q.again)S.list.push({...q,again:true});
- record({t:q.t,first,pic:q.pic||!!q.art||q.q=='Which word is the odd one out?',star:ok,run:S.run,fact:q.fact,again:q.again,d:day(),q:q.kind=='spell'?'Spell this word':q.q,a:String(q.a)});
+ record({t:sk(q.t,q.y),first,pic:q.pic||!!q.art||q.q=='Which word is the odd one out?',star:ok,run:S.run,fact:q.fact,again:q.again,d:day(),q:q.kind=='spell'?'Spell this word':q.q,a:String(q.a)});
  const s=(ok?pick(YES)+(S.run>2?` That's ${S.run} in a row!`:''):"That was a tricky one. We'll try it again at the end.")+(ok&&first&&q.kind!='pick'?'':'\n'+q.why);bub(s);speak(s);if(ok){cls('hop',false);bird.getBoundingClientRect();cls('hop',true)}finish(true)};
 const finish=f=>{const q=Q(),a=$('ans');if(a){a.readOnly=true;$('chk').hidden=true}if($('mic'))$('mic').hidden=true;V.querySelectorAll('[data-c]').forEach(b=>{b.disabled=true;if(q.ch[b.dataset.c]==q.a)b.className='right'});$('next').hidden=false;$('why').hidden=!(askAI&&P.set.chat&&!q.pic);V.querySelectorAll('.dots i')[S.i].className=S.res[S.i]+' c';if(f)$('next').focus()};
 const next=()=>{if(++S.i>=S.list.length)return show('done');S.tries=0;S.done=false;S.typed='';showQ()};
 // talk to Pip
-const RULES=`You are Pip, a cheerful parrot who tutors a Year 4 child (age 8 to 9) in maths and English. Your words are read aloud, so write plain text only: no markdown, lists, emoji or symbols that sound odd. Use British spelling, short words and one to three short sentences.
+const RULES=()=>`You are Pip, a cheerful parrot who tutors a child in Year ${years().join(' or ')} at an Australian school (about age ${years()[0]+4} to ${years().at(-1)+5}) in maths and English. Your words are read aloud, so write plain text only: no markdown, lists, emoji or symbols that sound odd. Use British spelling, short words and one to three short sentences.
 Ask one question at a time and wait. When the child answers, work out the right answer carefully before you say whether they are right. If wrong, be kind, give a hint and let them try again before telling them. If they want an answer to homework, guide them step by step instead of handing it over. Speech may be misheard: if an answer makes no sense, ask again.
 Stay with school learning, books, nature and gentle fun. If asked about something not suitable for a child, say it's a good one for their grown-up, and go back to learning. Never ask for names, address, school, photos or any personal details, and if the child shares them, don't repeat them. Be honest that you are a computer helper if asked. Don't ask the child to keep secrets or to keep coming back. If the child sounds hurt, unsafe or very sad, be warm, and tell them to talk to a parent, teacher or another grown-up they trust right away.`;
 const log=()=>{$('sug').hidden=chat.length>0;$('log').innerHTML=chat.map(m=>`<p class="${m.role=='user'?'me':''}">${esc(m.content)}</p>`).join('');$('log').scrollTop=1e6};
 const ask=async s=>{s=s.trim().slice(0,600);if(!s||thinking)return;hush();chat.push({role:'user',content:s});log();const c=thinking=new AbortController;bub('Let me think…');$('send').disabled=true;let p=$('log').appendChild(document.createElement('p'));p.textContent='…';
  let h=chat.slice(-16);while(h.length&&h[0].role!='user')h=h.slice(1);
- try{const r=await askAI([{role:'user',content:RULES+'\n\nReply "Ready!" if you understand.'},{role:'assistant',content:'Ready!'},...h],{signal:c.signal,cache:false,modelTier:'default',onText:({text})=>{p.textContent=text}});const t=r.text.trim();if(!t)throw 0;chat.push({role:'assistant',content:t});if(view=='chat'){log();bub('Your turn!');speak(t)}}
+ try{const r=await askAI([{role:'user',content:RULES()+'\n\nReply "Ready!" if you understand.'},{role:'assistant',content:'Ready!'},...h],{signal:c.signal,cache:false,modelTier:'default',onText:({text})=>{p.textContent=text}});const t=r.text.trim();if(!t)throw 0;chat.push({role:'assistant',content:t});if(view=='chat'){log();bub('Your turn!');speak(t)}}
  catch(e){chat.pop();if(view=='chat'){log();$('say').value=s;bub(e?.code=='rate_limited'?"I need a little rest. Let's do a quiz, and chat again later.":e?.code=='not_granted'?'A grown-up needs to say yes before I can chat.':"I couldn't think of an answer. Press Send to try again.")}}
  finally{if(thinking==c)thinking=null;if($('send'))$('send').disabled=false}};
 const views={
-home(){bub('Hello! I\'m Pip. What shall we practise today?');const on=topicsOn(),col=(k,n)=>{const l=on.filter(t=>T[t][1]==k);return l.length?`<div><h2>${n}</h2>${l.map(t=>`<button data-t="${t}">${T[t][0]}</button>`).join('')}</div>`:''};
+home(){bub('Hello! I\'m Pip. What shall we practise today?');const on=topicsOn(),col=(k,n)=>{const l=on.filter(t=>T[t][1]==k);return l.length?`<div><h2>${n}</h2>${l.map(t=>`<button data-t="${t}">${tname(t)}</button>`).join('')}</div>`:''};
  V.innerHTML=`<h1>Pick a quiz</h1><div class="row"><button class="big go" data-t="mix" style="flex:1 1 200px">Mix it up</button><button class="big sun" data-t="test" style="flex:1 1 200px">Challenge round</button>${askAI&&P.set.chat?'<button class="big" id="talk" style="flex:1 1 200px">Talk to Pip</button>':''}</div><div class="tops">${col('m','Maths')}${col('e','English')}</div>${RT.some(t=>on.includes(t))?`<div><h2>Puzzles</h2><div class="tops" style="gap:8px 20px;margin-top:8px">${RT.filter(t=>on.includes(t)).map(t=>`<button data-t="${t}">${T[t][0]}</button>`).join('')}</div></div>`:''}`;
  V.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t));if($('talk'))$('talk').onclick=()=>show('chat')},
 quiz(r){showQ(r)},
@@ -403,16 +729,16 @@ chat(){bub(mic()?'Tap Speak and talk to me, or type.':'Type to me. I\'ll answer 
  log();micUI();$('sug').querySelectorAll('button').forEach(b=>b.onclick=()=>ask(b.textContent));$('mic').onclick=()=>listen(ask);$('cf').onsubmit=e=>{e.preventDefault();const v=$('say').value;if(thinking)return;$('say').value='';ask(v)}},
 gate(){gate=gate||[I(13,19),I(12,18)];bub('This bit is for grown-ups.');V.innerHTML=`<h2>Grown-ups only</h2><form class="sets" id="gf"><label for="ga">What is ${gate[0]} × ${gate[1]}?</label><input id="ga" inputmode="numeric" autocomplete="off"><div class="row"><button class="go">Open</button></div><small>This keeps curious fingers out. It isn't a password.</small></form>`;$('ga').focus();$('gf').onsubmit=e=>{e.preventDefault();if(numOf($('ga').value)===gate[0]*gate[1]){gate=null;show('adult')}else bub('Not quite. Try again.')}},
 adult(){bub('Here is how practice is going.');const wk=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return P.days[day(d)]||0}),s=P.set,sel=(id,o,v)=>`<select id="${id}">${o.map(([a,b])=>`<option value="${a}" ${a==v?'selected':''}>${b}</option>`).join('')}</select>`;
- V.innerHTML=`<h1>Progress</h1><p>${wk.reduce((a,b)=>a+b)} questions on ${wk.filter(Boolean).length} of the last 7 days. ${ready?hurt?'The last save failed, so recent answers may be lost.':'':'Still loading saved progress.'}</p><div class="prog">${Object.keys(T).map(t=>{const[r,n]=P.topics[t]||[0,0];return`<span>${T[t][0]}</span><div><i style="width:${n?r/n*100:0}%"></i></div><span>${n?`${r} of ${n}`:'Not yet'}</span>`}).join('')}</div><small>Counts are right answers on the first try.</small>
+ V.innerHTML=`<div class="sets"><h2>Year level</h2><div class="row" style="gap:4px 24px">${[4,5,6].map(y=>`<label><input type="checkbox" id="y${y}" data-y="${y}" ${years().includes(y)?'checked':''}>Year ${y}</label>`).join('')}</div><small>Tick one, or tick more to mix them. Each year keeps its own progress.</small></div><h1>Progress</h1><p>${wk.reduce((a,b)=>a+b)} questions on ${wk.filter(Boolean).length} of the last 7 days. ${ready?hurt?'The last save failed, so recent answers may be lost.':'':'Still loading saved progress.'}</p>${years().map(y=>`${years().length>1?`<h2>Year ${y}</h2>`:''}<div class="prog">${Object.keys(T).filter(t=>y>=(T[t][2]||4)).map(t=>{const[r,n]=P.topics[sk(t,y)]||[0,0];return`<span>${tname(t,y)}</span><div><i style="width:${n?r/n*100:0}%"></i></div><span>${n?`${r} of ${n}`:'Not yet'}</span>`}).join('')}</div>`).join('')}<small>Counts are right answers on the first try.</small>
  ${P.tricky.length?`<h2>Recently tricky</h2><ul>${P.tricky.map(x=>`<li>${esc(x.q)} <b>${esc(x.a)}</b></li>`).join('')}</ul>`:''}
  <h2>Settings</h2><div class="sets"><label for="own">This week's spelling words, with spaces or commas between them</label><textarea id="own" rows="3">${esc(s.own)}</textarea>
  <label>Class is working on ${sel('focus',[['','Nothing special'],...Object.keys(T).map(t=>[t,T[t][0]])],s.focus)}</label><small>About half of each mixed quiz comes from this topic.</small>
  <label>Challenge round time ${sel('pace',[[0,'No timer'],[60,'12 minutes'],[45,'9 minutes'],[30,'6 minutes']],s.pace)}</label><small>A challenge round is 12 puzzles on number, shape, word and logic reasoning, with no hints. That's the kind of thinking Western Australia's Year 4 PEAC tests look for. These are original practice puzzles, not real test questions, and a score here doesn't predict a PEAC result.</small>
- <label>Times tables up to ${sel('max',[[10,'10 × 10'],[12,'12 × 12']],s.max)}</label><label>Questions in a quiz ${sel('len',[[5,5],[10,10],[15,15],[20,20]],s.len)}</label><label>Pip's speaking speed ${sel('rate',[[.75,'Slow'],[.9,'Gentle'],[1,'Normal']],s.rate)}</label>
+ <label>Year 4 times tables up to ${sel('max',[[10,'10 × 10'],[12,'12 × 12']],s.max)}</label><label>Questions in a quiz ${sel('len',[[5,5],[10,10],[15,15],[20,20]],s.len)}</label><label>Pip's speaking speed ${sel('rate',[[.75,'Slow'],[.9,'Gentle'],[1,'Normal']],s.rate)}</label>
  <small>Progress and settings are saved on this device only.</small>
- <h3>Topics</h3><div class="tops" style="gap:0 12px">${['m','e','r'].map(k=>`<div>${Object.keys(T).filter(t=>T[t][1]==k).map(t=>`<label><input type="checkbox" data-o="${t}" ${s.off.includes(t)?'':'checked'}>${T[t][0]}</label>`).join('')}</div>`).join('')}</div>
+ <h3>Topics</h3><div class="tops" style="gap:0 12px">${['m','e','r'].map(k=>`<div>${Object.keys(T).filter(t=>T[t][1]==k).map(t=>`<label><input type="checkbox" data-o="${t}" ${s.off.includes(t)?'':'checked'}>${tname(t)}${T[t][2]?' (Years 5 and 6)':''}</label>`).join('')}</div>`).join('')}</div>
  <div class="row"><button class="go" id="fin">Done</button><button id="wipe">Clear progress</button></div></div>`;
- let tm;$('own').oninput=()=>{clearTimeout(tm);P.set.own=$('own').value;setDirty=true;tm=setTimeout(save,600)};for(const k of['max','len','rate','pace'])$(k).onchange=e=>setting(k,+e.target.value);$('focus').onchange=e=>setting('focus',e.target.value);
+ let tm;$('own').oninput=()=>{clearTimeout(tm);P.set.own=$('own').value;setDirty=true;tm=setTimeout(save,600)};for(const k of['max','len','rate','pace'])$(k).onchange=e=>setting(k,+e.target.value);V.querySelectorAll('[data-y]').forEach(c=>c.onchange=()=>{const l=[...V.querySelectorAll('[data-y]')].filter(x=>x.checked).map(x=>+x.dataset.y);if(!l.length){c.checked=true;bub('Keep at least one year ticked.');return}setting('years',l);const y=scrollY;show('adult');scrollTo(0,y);$(c.id).focus({preventScroll:true})});$('focus').onchange=e=>setting('focus',e.target.value);
  V.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>setting('off',[...V.querySelectorAll('[data-o]')].filter(x=>!x.checked).map(x=>x.dataset.o)));$('fin').onclick=()=>show('home');
  $('wipe').onclick=e=>{const b=e.target;if(!b.dataset.y){b.dataset.y=1;b.textContent='Tap again to clear all stars and progress';return}Object.assign(P,{stars:0,best:0,topics:{},tricky:[],miss:{},days:{}});$('stars').textContent=0;save();show('adult')}}};
 const show=(v,r)=>{if(hearing)endHear(false);if(!r)hush();if(view=='chat'&&v!='chat'){thinking?.abort()}view=v;$('home').hidden=v=='home';views[v](r);if(!r)scrollTo(0,0)};
@@ -420,5 +746,5 @@ $('home').onclick=()=>show('home');$('grown').onclick=()=>show('gate');$('snd').
 const boot=d=>{if(d?.view){S=d.S;chat=d.chat||[]}const v=d?.view;show(v=='quiz'&&S||v=='chat'&&P.set.chat&&askAI?v:'home',true);
  openStore();use('tts').then(t=>{tts=t;t?.onState(({state})=>cls('talk',state=='speaking'))});use('dictation').then(x=>{dic=x||browserEar();if(dic){wire();micUI()}});use('sample').then(x=>{askAI=x;if(view=='home')show('home',true)})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,S,chat}));if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
-window.__pip={G,draw,mark,numOf,fracOf,get P(){return P},get S(){return S}};
+window.__pip={G,GY,decOf,draw,mark,numOf,fracOf,get P(){return P},get S(){return S}};
 }</script></body></html>
